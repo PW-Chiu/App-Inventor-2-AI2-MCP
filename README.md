@@ -53,10 +53,20 @@ You do this once. Afterwards you can use it in any conversation, without opening
 ### 1. Install what you need
 
 - [Node.js](https://nodejs.org/) 20.11 or later
-- [Git](https://git-scm.com/)
+- [Git](https://git-scm.com/): not needed with the installation file
 - [Google Chrome](https://www.google.com/chrome/)
 - The [Claude desktop app](https://claude.com/download), or another client from the list above
 - To test apps: one of the emulators above, or a phone
+
+### Claude desktop app: installation file (easiest)
+
+1. Download [app-inventor-2-mcp.mcpb](https://github.com/PW-Chiu/app-inventor-2-mcp/releases/latest/download/app-inventor-2-mcp.mcpb).
+2. Open Settings in Claude, scroll the menu on the left to the bottom and click Extensions, near "Desktop app".
+3. Drag the file onto that page and click Install. Do not drag it into a conversation: that only shows the file to Claude. On Windows, double-clicking the file may not work.
+
+Then continue with step 4. If you added `appinventor` to the configuration file earlier, remove it there, or every tool appears twice.
+
+For other clients, or to change the code yourself, follow steps 2 and 3.
 
 ### 2. Download this project
 
@@ -173,7 +183,9 @@ Tell me first if Node.js, Git or Chrome is missing.
 
 ### Updating and removing
 
-To update, quit the AI client, then run this in the folder:
+**Installation file:** to update, download the new file and install it the same way. To remove it, uninstall it under Extensions.
+
+**Downloaded project:** to update, quit the AI client, then run this in the folder:
 
 ```
 git pull

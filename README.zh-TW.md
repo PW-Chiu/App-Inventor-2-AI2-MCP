@@ -53,10 +53,20 @@
 ### 1. 先裝好這些
 
 - [Node.js](https://nodejs.org/) 20.11 或更高版本
-- [Git](https://git-scm.com/)
+- [Git](https://git-scm.com/)：用安裝檔安裝時不需要
 - [Google Chrome](https://www.google.com/chrome/)
 - [Claude 桌面版](https://claude.com/download)，或上表中的其他用戶端
 - 要測試 App 時：上表中的任一模擬器，或一支手機
+
+### Claude 桌面版：用安裝檔（最簡單）
+
+1. 下載 [app-inventor-2-mcp.mcpb](https://github.com/PW-Chiu/app-inventor-2-mcp/releases/latest/download/app-inventor-2-mcp.mcpb)。
+2. 在 Claude 開啟「設定」，把左邊的選單捲到最下面，在「桌面應用程式」附近點「擴充功能」（Extensions）。
+3. 把下載的檔案拖進那一頁，再按「安裝」。不要拖進對話框，那樣只會把檔案傳給 Claude 看。在 Windows 上雙擊檔案不一定有效。
+
+裝好後跳到第 4 步。以前在設定檔裡加過 `appinventor` 的話，請把它刪掉，否則同樣的工具會出現兩次。
+
+其他用戶端，或想自己修改程式時，請照第 2 和第 3 步安裝。
 
 ### 2. 下載本專案
 
@@ -173,7 +183,9 @@ https://github.com/PW-Chiu/app-inventor-2-mcp
 
 ### 更新和移除
 
-更新時先結束 AI 用戶端，再到資料夾中執行：
+**用安裝檔安裝的：** 更新時下載新的安裝檔，再照同樣的方式安裝一次；移除時到「擴充功能」裡解除安裝。
+
+**自己下載專案的：** 更新時先結束 AI 用戶端，再到資料夾中執行：
 
 ```
 git pull
