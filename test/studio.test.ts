@@ -8,15 +8,19 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import { AppInventorBrowser, findChrome } from '../src/browser.js';
 import { Project } from '../src/project.js';
 import { createServer } from '../src/server.js';
+import { type OwnStyle, OwnStyles } from '../src/ownstyles.js';
 import { Studio } from '../src/studio.js';
 import { DEFAULT_SAMPLE, exampleScreen, styleNames } from '../src/styles.js';
 
 const chrome = process.env.CHROME_PATH ?? await findChrome().catch(() => undefined);
+const own = JSON.parse(await fs.readFile(new URL('./fixtures/own-styles.json', import.meta.url), 'utf8')) as OwnStyle[];
+let studio: Studio;
 let dir: string;
 let client: Client;
 beforeAll(async () => {
   dir = await fs.mkdtemp(path.join(os.tmpdir(), 'studio-'));
-  const server = createServer(new AppInventorBrowser({ dataDir: dir }), undefined, undefined, new Studio(dir, { chromePath: chrome, headless: true }));
+  studio = new Studio(dir, { chromePath: chrome, headless: true });
+  const server = createServer(new AppInventorBrowser({ dataDir: dir }), undefined, undefined, studio);
   client = new Client({ name: 'test', version: '1' });
   const [a, b] = InMemoryTransport.createLinkedPair();
   await Promise.all([server.connect(a), client.connect(b)]);
@@ -63,3 +67,60 @@ it.skipIf(!chrome)('returns the previews as a picture', async () => {
   expect(r.content[0]!.text).toContain('4 = pop (普普撞色)');
   expect(r.content[1]).toMatchObject({ type: 'image', mimeType: 'image/jpeg' });
 }, 60_000);
+
+it.skipIf(!chrome)('shows own styles, refuses unreadable ones and draws with the chosen one', async () => {
+  const [a, b] = own as [OwnStyle, OwnStyle];
+  const pale = { ...a, name: 'pale', hero: '<rect width="384" height="220" fill="#F6D79E"/>' };
+  const refused = await call('choose_style', { sample: DEFAULT_SAMPLE, styles: [pale, b], how: 'picture' });
+  expect(refused.failed).toBe(true);
+  expect(refused.content[0]!.text).toMatch(/pale: onHero is hard to read on 100% of the hero/);
+  expect(await studio.own.find('pale')).toBeUndefined();
+  expect((await call('choose_style', { sample: DEFAULT_SAMPLE, styles: [{ ...a, name: 'pop' }], how: 'picture' })).content[0]!.text).toMatch(/"pop" is already used/);
+
+  expect((await call('choose_style', { sample: DEFAULT_SAMPLE, styles: [a, b], how: 'picture', language: 'zh-TW' })).content[0]!.text).toContain(`2 = ${b.name} (${b.title})`);
+  expect(await studio.own.chosen()).toEqual([]);
+  expect((await call('design_guide', { style: b.name })).content[0]!.text).toContain(`## Style: ${b.name}`);
+  expect((await studio.own.chosen()).map((s) => s.name)).toEqual([b.name]);
+  expect((await call('design_guide', {})).content[0]!.text).toContain(`- ${b.name}: ${b.title}`);
+
+  const file = path.join(dir, 'Own.aia');
+  await call('create_project', { file });
+  expect((await call('draw_assets', { file, style: b.name, assets: exampleScreen(b, DEFAULT_SAMPLE).assets })).failed).toBe(false);
+  expect((await call('draw_assets', { file, style: 'nothing', assets: [{ name: 'a.png', kind: 'hero', width: 9, height: 9 }] })).content[0]!.text).toMatch(/no style "nothing".*swiss/);
+}, 90_000);
+
+it('keeps chosen styles and drops old suggestions', async () => {
+  const folder = path.join(dir, 'store');
+  const store = new OwnStyles(folder);
+  const a = own[0]!;
+  await store.suggest([a]);
+  await store.choose(a.name);
+  await expect(store.suggest([{ ...a, radius: 9 }])).rejects.toThrow(/another name/);
+  for (let i = 0; i < 30; i++) await store.suggest([{ ...a, name: `draft-${i}` }]);
+  const again = new OwnStyles(folder);
+  expect(await again.find(a.name)).toEqual(a);
+  expect(await again.find('draft-5')).toBeUndefined();
+  expect(await again.find('draft-29')).toBeDefined();
+});
+
+it.skipIf(!chrome)('returns a click or a wish from the window', async () => {
+  // The window belongs to the studio, so the test acts in it through the browser that it opens.
+  const act = async (work: (page: import('playwright-core').Page) => Promise<void>) => {
+    const inner = studio as unknown as { open(headless: boolean, args?: string[]): Promise<import('playwright-core').Browser> };
+    const open = inner.open;
+    inner.open = async (...args) => {
+      const browser = await open.apply(studio, args);
+      const newPage = browser.newPage.bind(browser);
+      browser.newPage = async (o) => {
+        const page = await newPage(o);
+        const front = page.bringToFront.bind(page);
+        page.bringToFront = async () => { await front(); await work(page); };
+        return page;
+      };
+      return browser;
+    };
+    try { return await studio.choose([...styleNames, own[0]!], DEFAULT_SAMPLE, 'zh-TW', 30_000); } finally { inner.open = open; }
+  };
+  expect(await act((page) => page.click(`[data-style="${own[0]!.name}"]`, { noWaitAfter: true }))).toEqual({ style: own[0]!.name });
+  expect(await act(async (page) => { await page.fill('#wish', ' 像老茶館 '); await page.press('#wish', 'Enter', { noWaitAfter: true }); })).toEqual({ wish: '像老茶館' });
+}, 90_000);

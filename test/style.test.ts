@@ -1,12 +1,15 @@
+import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import type { Component } from '../src/design.js';
 import { addComponent, setProperties } from '../src/design.js';
 import { Project } from '../src/project.js';
-import { contrast, designGuide, designHints } from '../src/style.js';
-import { DEFAULT_SAMPLE, STYLES, drawArt, exampleScreen, styleNames } from '../src/styles.js';
+import { ownStyleProblems, ownStyleSchema } from '../src/ownstyles.js';
+import { contrast, rgb } from '../src/shapes.js';
+import { designGuide, designHints } from '../src/style.js';
+import { DEFAULT_SAMPLE, STYLES, drawArt, exampleScreen, getStyle, lookName, styleNames } from '../src/styles.js';
 import { parseXml } from '../src/xml.js';
 
-const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+const own = ownStyleSchema.array().parse(JSON.parse(readFileSync(new URL('./fixtures/own-styles.json', import.meta.url), 'utf8')));
 const make = ($Type: string, $Name: string, properties: Record<string, string> = {}, $Components?: Component[]): Component => ({ $Type, $Name, $Version: '1', ...properties, ...($Components && { $Components }) });
 
 it('offers styles whose texts are readable', () => {
@@ -18,7 +21,7 @@ it('offers styles whose texts are readable', () => {
   }
 });
 
-it.each(styleNames)('has an example screen in the style %s that works in App Inventor', (name) => {
+it.each([...styleNames, ...own].map((look) => [lookName(look), look] as const))('has an example screen in the style %s that works in App Inventor', (_, name) => {
   const { assets, screen, components } = exampleScreen(name, DEFAULT_SAMPLE);
   const project = Project.create('Demo');
   for (const a of assets) {
@@ -31,7 +34,20 @@ it.each(styleNames)('has an example screen in the style %s that works in App Inv
   project.setDesign('Screen1', design);
   expect(project.validate()).toEqual([]);
   expect(designHints(design.Properties)).toEqual([]);
-  expect(designGuide(name)).toContain(STYLES[name].primary);
+  expect(designGuide(name)).toContain(getStyle(name).primary);
+});
+
+it('finds mistakes in own styles', () => {
+  const [good] = own as [typeof own[number]];
+  expect(own.flatMap(ownStyleProblems)).toEqual([]);
+  const problems = (change: object) => ownStyleProblems(ownStyleSchema.parse({ ...good, ...change })).join('\n');
+  expect(problems({ colours: { ...good.colours, muted: good.colours.surface } })).toMatch(/muted on surface: contrast 1\.0, needs 4\.5/);
+  expect(problems({ accents: ['#38281D', '#D9A35F', '#D9A35F'] })).toMatch(/accent 1 on surface/);
+  expect(problems({ hero: '<rect>' })).toMatch(/hero: Invalid XML/);
+  expect(problems({ hero: '</svg><svg>' })).toMatch(/hero: /);
+  expect(problems({ hero: '<script>1</script>' })).toMatch(/hero: do not use/);
+  expect(problems({ align: 'centre', heroHeight: 160 })).toMatch(/too low.*at least 172/);
+  expect(() => ownStyleSchema.parse({ ...good, colours: { ...good.colours, line: 'red"/>' } })).toThrow(/RRGGBB/);
 });
 
 it('draws an own picture and refuses unknown icons', () => {

@@ -1,0 +1,202 @@
+[
+ {
+  "name": "tea-lattice",
+  "title": "格子窗",
+  "mood": "木格窗透進暖光，安靜沉穩",
+  "colours": {
+   "background": "#2A1D15",
+   "surface": "#38281D",
+   "text": "#F4E8D6",
+   "muted": "#C9B59B",
+   "primary": "#D9A35F",
+   "onPrimary": "#2A1A0C",
+   "soft": "#4B3626",
+   "onSoft": "#F3DDBB",
+   "onHero": "#F9EEDC",
+   "line": "#6B4E36"
+  },
+  "accents": [
+   "#D9A35F",
+   "#D9A35F",
+   "#D9A35F"
+  ],
+  "headingFont": "serif",
+  "headingSize": 32,
+  "corners": "round",
+  "radius": 4,
+  "buttonRadius": 4,
+  "outline": 1,
+  "shadow": "none",
+  "rows": "together",
+  "badge": "plain",
+  "align": "left",
+  "heroHeight": 220,
+  "hero": "<defs><linearGradient id=\"w\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#2B1D14\"/><stop offset=\".6\" stop-color=\"#3B281A\"/><stop offset=\"1\" stop-color=\"#4A301C\"/></linearGradient><radialGradient id=\"l\" cx=\".5\" cy=\".4\" r=\".75\"><stop offset=\"0\" stop-color=\"#F6D79E\"/><stop offset=\"1\" stop-color=\"#C98B4A\"/></radialGradient></defs><rect width=\"384\" height=\"220\" fill=\"url(#w)\"/><rect x=\"262\" y=\"0\" width=\"122\" height=\"186\" fill=\"url(#l)\"/><g fill=\"#3A2416\"><rect x=\"254\" width=\"9\" height=\"194\"/><rect x=\"292\" width=\"4\" height=\"186\"/><rect x=\"324\" width=\"4\" height=\"186\"/><rect x=\"356\" width=\"4\" height=\"186\"/><rect x=\"262\" y=\"38\" width=\"122\" height=\"4\"/><rect x=\"262\" y=\"144\" width=\"122\" height=\"4\"/></g><path d=\"M0 24H254M0 188H254\" stroke=\"#5B402B\" stroke-width=\"1\"/><rect y=\"186\" width=\"384\" height=\"34\" fill=\"#22160F\"/><rect y=\"186\" width=\"384\" height=\"3\" fill=\"#6B4A2E\"/><path d=\"M0 204H120M150 208H300M318 202H384\" stroke=\"#38271B\" stroke-width=\"1.5\"/>",
+  "emblem": {
+   "shape": "circle",
+   "fill": "#2F1F14",
+   "icon": "#F3D6A2"
+  },
+  "rules": "Dark wood everywhere, warm light only in one place per screen. Amber is for the main button and icons, never for areas. Thin brown lines, nearly square corners, no shadows. Few words, calm tone, generous space."
+ },
+ {
+  "name": "tea-paper",
+  "title": "和紙茶席",
+  "mood": "米色和紙與墨線，留白多",
+  "colours": {
+   "background": "#EFE6D5",
+   "surface": "#F8F2E6",
+   "text": "#2E231A",
+   "muted": "#66574A",
+   "primary": "#5A3A26",
+   "onPrimary": "#FFF6E6",
+   "soft": "#DFCFB4",
+   "onSoft": "#43301F",
+   "onHero": "#2E231A",
+   "line": "#8B7358"
+  },
+  "accents": [
+   "#5A3A26",
+   "#5A3A26",
+   "#5A3A26"
+  ],
+  "headingFont": "serif",
+  "headingSize": 34,
+  "corners": "round",
+  "radius": 0,
+  "buttonRadius": 2,
+  "outline": 0,
+  "shadow": "none",
+  "rows": "rules",
+  "badge": "plain",
+  "align": "left",
+  "heroHeight": 210,
+  "hero": "<defs><linearGradient id=\"p\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#E4D6BB\"/><stop offset=\"1\" stop-color=\"#EFE6D5\"/></linearGradient></defs><rect width=\"384\" height=\"210\" fill=\"url(#p)\"/><path d=\"M0 178Q90 150 190 172T384 150V210H0Z\" fill=\"#D3C09C\" opacity=\".6\"/><path d=\"M0 192Q130 170 240 188T384 176V210H0Z\" fill=\"#BFA67D\" opacity=\".5\"/><g stroke=\"#6B4A30\" fill=\"none\" stroke-linecap=\"round\"><path d=\"M384 22Q350 30 322 12T268 8\" stroke-width=\"5\"/><path d=\"M336 20Q330 40 316 48M300 10Q290 26 276 30\" stroke-width=\"2\"/></g><rect y=\"208\" width=\"384\" height=\"2\" fill=\"#8B7358\"/>",
+  "emblem": {
+   "shape": "circle",
+   "fill": "#A5482F",
+   "icon": "#FFF4E2"
+  },
+  "rules": "Paper tones and empty space. No boxes: thin brown rules separate rows. The brick red seal appears once per screen, in the hero; buttons are dark wood. Serif headings, short sentences, no exclamation marks."
+ },
+ {
+  "name": "tea-noren",
+  "title": "藍染門簾",
+  "mood": "藍染布與木框，老店招牌",
+  "colours": {
+   "background": "#E7DDCB",
+   "surface": "#FBF6EC",
+   "text": "#20262E",
+   "muted": "#57534A",
+   "primary": "#23405C",
+   "onPrimary": "#FFFFFF",
+   "soft": "#D3DCE2",
+   "onSoft": "#1D3850",
+   "onHero": "#FFFFFF",
+   "line": "#7A5638"
+  },
+  "accents": [
+   "#23405C",
+   "#8A4F2A",
+   "#4F6238"
+  ],
+  "headingFont": "serif",
+  "headingSize": 30,
+  "corners": "cut",
+  "radius": 8,
+  "buttonRadius": 8,
+  "outline": 1.5,
+  "shadow": "none",
+  "rows": "cards",
+  "badge": "ring",
+  "align": "centre",
+  "heroHeight": 226,
+  "hero": "<rect width=\"384\" height=\"226\" fill=\"#1E3A55\"/><g fill=\"none\" stroke=\"#2B4C6B\" stroke-width=\"1.2\"><path d=\"M-28 18a28 28 0 0 1 56 0M-19 18a19 19 0 0 1 38 0M-10 18a10 10 0 0 1 20 0\"/><path d=\"M28 18a28 28 0 0 1 56 0M37 18a19 19 0 0 1 38 0M46 18a10 10 0 0 1 20 0\"/><path d=\"M84 18a28 28 0 0 1 56 0M93 18a19 19 0 0 1 38 0M102 18a10 10 0 0 1 20 0\"/><path d=\"M140 18a28 28 0 0 1 56 0M149 18a19 19 0 0 1 38 0M158 18a10 10 0 0 1 20 0\"/><path d=\"M196 18a28 28 0 0 1 56 0M205 18a19 19 0 0 1 38 0M214 18a10 10 0 0 1 20 0\"/><path d=\"M252 18a28 28 0 0 1 56 0M261 18a19 19 0 0 1 38 0M270 18a10 10 0 0 1 20 0\"/><path d=\"M308 18a28 28 0 0 1 56 0M317 18a19 19 0 0 1 38 0M326 18a10 10 0 0 1 20 0\"/><path d=\"M364 18a28 28 0 0 1 56 0M373 18a19 19 0 0 1 38 0M382 18a10 10 0 0 1 20 0\"/><path d=\"M0 32a28 28 0 0 1 56 0M9 32a19 19 0 0 1 38 0M18 32a10 10 0 0 1 20 0\"/><path d=\"M56 32a28 28 0 0 1 56 0M65 32a19 19 0 0 1 38 0M74 32a10 10 0 0 1 20 0\"/><path d=\"M112 32a28 28 0 0 1 56 0M121 32a19 19 0 0 1 38 0M130 32a10 10 0 0 1 20 0\"/><path d=\"M168 32a28 28 0 0 1 56 0M177 32a19 19 0 0 1 38 0M186 32a10 10 0 0 1 20 0\"/><path d=\"M224 32a28 28 0 0 1 56 0M233 32a19 19 0 0 1 38 0M242 32a10 10 0 0 1 20 0\"/><path d=\"M280 32a28 28 0 0 1 56 0M289 32a19 19 0 0 1 38 0M298 32a10 10 0 0 1 20 0\"/><path d=\"M336 32a28 28 0 0 1 56 0M345 32a19 19 0 0 1 38 0M354 32a10 10 0 0 1 20 0\"/><path d=\"M392 32a28 28 0 0 1 56 0M401 32a19 19 0 0 1 38 0M410 32a10 10 0 0 1 20 0\"/><path d=\"M-28 46a28 28 0 0 1 56 0M-19 46a19 19 0 0 1 38 0M-10 46a10 10 0 0 1 20 0\"/><path d=\"M28 46a28 28 0 0 1 56 0M37 46a19 19 0 0 1 38 0M46 46a10 10 0 0 1 20 0\"/><path d=\"M84 46a28 28 0 0 1 56 0M93 46a19 19 0 0 1 38 0M102 46a10 10 0 0 1 20 0\"/><path d=\"M140 46a28 28 0 0 1 56 0M149 46a19 19 0 0 1 38 0M158 46a10 10 0 0 1 20 0\"/><path d=\"M196 46a28 28 0 0 1 56 0M205 46a19 19 0 0 1 38 0M214 46a10 10 0 0 1 20 0\"/><path d=\"M252 46a28 28 0 0 1 56 0M261 46a19 19 0 0 1 38 0M270 46a10 10 0 0 1 20 0\"/><path d=\"M308 46a28 28 0 0 1 56 0M317 46a19 19 0 0 1 38 0M326 46a10 10 0 0 1 20 0\"/><path d=\"M364 46a28 28 0 0 1 56 0M373 46a19 19 0 0 1 38 0M382 46a10 10 0 0 1 20 0\"/><path d=\"M0 60a28 28 0 0 1 56 0M9 60a19 19 0 0 1 38 0M18 60a10 10 0 0 1 20 0\"/><path d=\"M56 60a28 28 0 0 1 56 0M65 60a19 19 0 0 1 38 0M74 60a10 10 0 0 1 20 0\"/><path d=\"M112 60a28 28 0 0 1 56 0M121 60a19 19 0 0 1 38 0M130 60a10 10 0 0 1 20 0\"/><path d=\"M168 60a28 28 0 0 1 56 0M177 60a19 19 0 0 1 38 0M186 60a10 10 0 0 1 20 0\"/><path d=\"M224 60a28 28 0 0 1 56 0M233 60a19 19 0 0 1 38 0M242 60a10 10 0 0 1 20 0\"/><path d=\"M280 60a28 28 0 0 1 56 0M289 60a19 19 0 0 1 38 0M298 60a10 10 0 0 1 20 0\"/><path d=\"M336 60a28 28 0 0 1 56 0M345 60a19 19 0 0 1 38 0M354 60a10 10 0 0 1 20 0\"/><path d=\"M392 60a28 28 0 0 1 56 0M401 60a19 19 0 0 1 38 0M410 60a10 10 0 0 1 20 0\"/><path d=\"M-28 74a28 28 0 0 1 56 0M-19 74a19 19 0 0 1 38 0M-10 74a10 10 0 0 1 20 0\"/><path d=\"M28 74a28 28 0 0 1 56 0M37 74a19 19 0 0 1 38 0M46 74a10 10 0 0 1 20 0\"/><path d=\"M84 74a28 28 0 0 1 56 0M93 74a19 19 0 0 1 38 0M102 74a10 10 0 0 1 20 0\"/><path d=\"M140 74a28 28 0 0 1 56 0M149 74a19 19 0 0 1 38 0M158 74a10 10 0 0 1 20 0\"/><path d=\"M196 74a28 28 0 0 1 56 0M205 74a19 19 0 0 1 38 0M214 74a10 10 0 0 1 20 0\"/><path d=\"M252 74a28 28 0 0 1 56 0M261 74a19 19 0 0 1 38 0M270 74a10 10 0 0 1 20 0\"/><path d=\"M308 74a28 28 0 0 1 56 0M317 74a19 19 0 0 1 38 0M326 74a10 10 0 0 1 20 0\"/><path d=\"M364 74a28 28 0 0 1 56 0M373 74a19 19 0 0 1 38 0M382 74a10 10 0 0 1 20 0\"/><path d=\"M0 88a28 28 0 0 1 56 0M9 88a19 19 0 0 1 38 0M18 88a10 10 0 0 1 20 0\"/><path d=\"M56 88a28 28 0 0 1 56 0M65 88a19 19 0 0 1 38 0M74 88a10 10 0 0 1 20 0\"/><path d=\"M112 88a28 28 0 0 1 56 0M121 88a19 19 0 0 1 38 0M130 88a10 10 0 0 1 20 0\"/><path d=\"M168 88a28 28 0 0 1 56 0M177 88a19 19 0 0 1 38 0M186 88a10 10 0 0 1 20 0\"/><path d=\"M224 88a28 28 0 0 1 56 0M233 88a19 19 0 0 1 38 0M242 88a10 10 0 0 1 20 0\"/><path d=\"M280 88a28 28 0 0 1 56 0M289 88a19 19 0 0 1 38 0M298 88a10 10 0 0 1 20 0\"/><path d=\"M336 88a28 28 0 0 1 56 0M345 88a19 19 0 0 1 38 0M354 88a10 10 0 0 1 20 0\"/><path d=\"M392 88a28 28 0 0 1 56 0M401 88a19 19 0 0 1 38 0M410 88a10 10 0 0 1 20 0\"/><path d=\"M-28 102a28 28 0 0 1 56 0M-19 102a19 19 0 0 1 38 0M-10 102a10 10 0 0 1 20 0\"/><path d=\"M28 102a28 28 0 0 1 56 0M37 102a19 19 0 0 1 38 0M46 102a10 10 0 0 1 20 0\"/><path d=\"M84 102a28 28 0 0 1 56 0M93 102a19 19 0 0 1 38 0M102 102a10 10 0 0 1 20 0\"/><path d=\"M140 102a28 28 0 0 1 56 0M149 102a19 19 0 0 1 38 0M158 102a10 10 0 0 1 20 0\"/><path d=\"M196 102a28 28 0 0 1 56 0M205 102a19 19 0 0 1 38 0M214 102a10 10 0 0 1 20 0\"/><path d=\"M252 102a28 28 0 0 1 56 0M261 102a19 19 0 0 1 38 0M270 102a10 10 0 0 1 20 0\"/><path d=\"M308 102a28 28 0 0 1 56 0M317 102a19 19 0 0 1 38 0M326 102a10 10 0 0 1 20 0\"/><path d=\"M364 102a28 28 0 0 1 56 0M373 102a19 19 0 0 1 38 0M382 102a10 10 0 0 1 20 0\"/><path d=\"M0 116a28 28 0 0 1 56 0M9 116a19 19 0 0 1 38 0M18 116a10 10 0 0 1 20 0\"/><path d=\"M56 116a28 28 0 0 1 56 0M65 116a19 19 0 0 1 38 0M74 116a10 10 0 0 1 20 0\"/><path d=\"M112 116a28 28 0 0 1 56 0M121 116a19 19 0 0 1 38 0M130 116a10 10 0 0 1 20 0\"/><path d=\"M168 116a28 28 0 0 1 56 0M177 116a19 19 0 0 1 38 0M186 116a10 10 0 0 1 20 0\"/><path d=\"M224 116a28 28 0 0 1 56 0M233 116a19 19 0 0 1 38 0M242 116a10 10 0 0 1 20 0\"/><path d=\"M280 116a28 28 0 0 1 56 0M289 116a19 19 0 0 1 38 0M298 116a10 10 0 0 1 20 0\"/><path d=\"M336 116a28 28 0 0 1 56 0M345 116a19 19 0 0 1 38 0M354 116a10 10 0 0 1 20 0\"/><path d=\"M392 116a28 28 0 0 1 56 0M401 116a19 19 0 0 1 38 0M410 116a10 10 0 0 1 20 0\"/><path d=\"M-28 130a28 28 0 0 1 56 0M-19 130a19 19 0 0 1 38 0M-10 130a10 10 0 0 1 20 0\"/><path d=\"M28 130a28 28 0 0 1 56 0M37 130a19 19 0 0 1 38 0M46 130a10 10 0 0 1 20 0\"/><path d=\"M84 130a28 28 0 0 1 56 0M93 130a19 19 0 0 1 38 0M102 130a10 10 0 0 1 20 0\"/><path d=\"M140 130a28 28 0 0 1 56 0M149 130a19 19 0 0 1 38 0M158 130a10 10 0 0 1 20 0\"/><path d=\"M196 130a28 28 0 0 1 56 0M205 130a19 19 0 0 1 38 0M214 130a10 10 0 0 1 20 0\"/><path d=\"M252 130a28 28 0 0 1 56 0M261 130a19 19 0 0 1 38 0M270 130a10 10 0 0 1 20 0\"/><path d=\"M308 130a28 28 0 0 1 56 0M317 130a19 19 0 0 1 38 0M326 130a10 10 0 0 1 20 0\"/><path d=\"M364 130a28 28 0 0 1 56 0M373 130a19 19 0 0 1 38 0M382 130a10 10 0 0 1 20 0\"/><path d=\"M0 144a28 28 0 0 1 56 0M9 144a19 19 0 0 1 38 0M18 144a10 10 0 0 1 20 0\"/><path d=\"M56 144a28 28 0 0 1 56 0M65 144a19 19 0 0 1 38 0M74 144a10 10 0 0 1 20 0\"/><path d=\"M112 144a28 28 0 0 1 56 0M121 144a19 19 0 0 1 38 0M130 144a10 10 0 0 1 20 0\"/><path d=\"M168 144a28 28 0 0 1 56 0M177 144a19 19 0 0 1 38 0M186 144a10 10 0 0 1 20 0\"/><path d=\"M224 144a28 28 0 0 1 56 0M233 144a19 19 0 0 1 38 0M242 144a10 10 0 0 1 20 0\"/><path d=\"M280 144a28 28 0 0 1 56 0M289 144a19 19 0 0 1 38 0M298 144a10 10 0 0 1 20 0\"/><path d=\"M336 144a28 28 0 0 1 56 0M345 144a19 19 0 0 1 38 0M354 144a10 10 0 0 1 20 0\"/><path d=\"M392 144a28 28 0 0 1 56 0M401 144a19 19 0 0 1 38 0M410 144a10 10 0 0 1 20 0\"/><path d=\"M-28 158a28 28 0 0 1 56 0M-19 158a19 19 0 0 1 38 0M-10 158a10 10 0 0 1 20 0\"/><path d=\"M28 158a28 28 0 0 1 56 0M37 158a19 19 0 0 1 38 0M46 158a10 10 0 0 1 20 0\"/><path d=\"M84 158a28 28 0 0 1 56 0M93 158a19 19 0 0 1 38 0M102 158a10 10 0 0 1 20 0\"/><path d=\"M140 158a28 28 0 0 1 56 0M149 158a19 19 0 0 1 38 0M158 158a10 10 0 0 1 20 0\"/><path d=\"M196 158a28 28 0 0 1 56 0M205 158a19 19 0 0 1 38 0M214 158a10 10 0 0 1 20 0\"/><path d=\"M252 158a28 28 0 0 1 56 0M261 158a19 19 0 0 1 38 0M270 158a10 10 0 0 1 20 0\"/><path d=\"M308 158a28 28 0 0 1 56 0M317 158a19 19 0 0 1 38 0M326 158a10 10 0 0 1 20 0\"/><path d=\"M364 158a28 28 0 0 1 56 0M373 158a19 19 0 0 1 38 0M382 158a10 10 0 0 1 20 0\"/><path d=\"M0 172a28 28 0 0 1 56 0M9 172a19 19 0 0 1 38 0M18 172a10 10 0 0 1 20 0\"/><path d=\"M56 172a28 28 0 0 1 56 0M65 172a19 19 0 0 1 38 0M74 172a10 10 0 0 1 20 0\"/><path d=\"M112 172a28 28 0 0 1 56 0M121 172a19 19 0 0 1 38 0M130 172a10 10 0 0 1 20 0\"/><path d=\"M168 172a28 28 0 0 1 56 0M177 172a19 19 0 0 1 38 0M186 172a10 10 0 0 1 20 0\"/><path d=\"M224 172a28 28 0 0 1 56 0M233 172a19 19 0 0 1 38 0M242 172a10 10 0 0 1 20 0\"/><path d=\"M280 172a28 28 0 0 1 56 0M289 172a19 19 0 0 1 38 0M298 172a10 10 0 0 1 20 0\"/><path d=\"M336 172a28 28 0 0 1 56 0M345 172a19 19 0 0 1 38 0M354 172a10 10 0 0 1 20 0\"/><path d=\"M392 172a28 28 0 0 1 56 0M401 172a19 19 0 0 1 38 0M410 172a10 10 0 0 1 20 0\"/><path d=\"M-28 186a28 28 0 0 1 56 0M-19 186a19 19 0 0 1 38 0M-10 186a10 10 0 0 1 20 0\"/><path d=\"M28 186a28 28 0 0 1 56 0M37 186a19 19 0 0 1 38 0M46 186a10 10 0 0 1 20 0\"/><path d=\"M84 186a28 28 0 0 1 56 0M93 186a19 19 0 0 1 38 0M102 186a10 10 0 0 1 20 0\"/><path d=\"M140 186a28 28 0 0 1 56 0M149 186a19 19 0 0 1 38 0M158 186a10 10 0 0 1 20 0\"/><path d=\"M196 186a28 28 0 0 1 56 0M205 186a19 19 0 0 1 38 0M214 186a10 10 0 0 1 20 0\"/><path d=\"M252 186a28 28 0 0 1 56 0M261 186a19 19 0 0 1 38 0M270 186a10 10 0 0 1 20 0\"/><path d=\"M308 186a28 28 0 0 1 56 0M317 186a19 19 0 0 1 38 0M326 186a10 10 0 0 1 20 0\"/><path d=\"M364 186a28 28 0 0 1 56 0M373 186a19 19 0 0 1 38 0M382 186a10 10 0 0 1 20 0\"/><path d=\"M0 200a28 28 0 0 1 56 0M9 200a19 19 0 0 1 38 0M18 200a10 10 0 0 1 20 0\"/><path d=\"M56 200a28 28 0 0 1 56 0M65 200a19 19 0 0 1 38 0M74 200a10 10 0 0 1 20 0\"/><path d=\"M112 200a28 28 0 0 1 56 0M121 200a19 19 0 0 1 38 0M130 200a10 10 0 0 1 20 0\"/><path d=\"M168 200a28 28 0 0 1 56 0M177 200a19 19 0 0 1 38 0M186 200a10 10 0 0 1 20 0\"/><path d=\"M224 200a28 28 0 0 1 56 0M233 200a19 19 0 0 1 38 0M242 200a10 10 0 0 1 20 0\"/><path d=\"M280 200a28 28 0 0 1 56 0M289 200a19 19 0 0 1 38 0M298 200a10 10 0 0 1 20 0\"/><path d=\"M336 200a28 28 0 0 1 56 0M345 200a19 19 0 0 1 38 0M354 200a10 10 0 0 1 20 0\"/><path d=\"M392 200a28 28 0 0 1 56 0M401 200a19 19 0 0 1 38 0M410 200a10 10 0 0 1 20 0\"/><path d=\"M-28 214a28 28 0 0 1 56 0M-19 214a19 19 0 0 1 38 0M-10 214a10 10 0 0 1 20 0\"/><path d=\"M28 214a28 28 0 0 1 56 0M37 214a19 19 0 0 1 38 0M46 214a10 10 0 0 1 20 0\"/><path d=\"M84 214a28 28 0 0 1 56 0M93 214a19 19 0 0 1 38 0M102 214a10 10 0 0 1 20 0\"/><path d=\"M140 214a28 28 0 0 1 56 0M149 214a19 19 0 0 1 38 0M158 214a10 10 0 0 1 20 0\"/><path d=\"M196 214a28 28 0 0 1 56 0M205 214a19 19 0 0 1 38 0M214 214a10 10 0 0 1 20 0\"/><path d=\"M252 214a28 28 0 0 1 56 0M261 214a19 19 0 0 1 38 0M270 214a10 10 0 0 1 20 0\"/><path d=\"M308 214a28 28 0 0 1 56 0M317 214a19 19 0 0 1 38 0M326 214a10 10 0 0 1 20 0\"/><path d=\"M364 214a28 28 0 0 1 56 0M373 214a19 19 0 0 1 38 0M382 214a10 10 0 0 1 20 0\"/><path d=\"M0 228a28 28 0 0 1 56 0M9 228a19 19 0 0 1 38 0M18 228a10 10 0 0 1 20 0\"/><path d=\"M56 228a28 28 0 0 1 56 0M65 228a19 19 0 0 1 38 0M74 228a10 10 0 0 1 20 0\"/><path d=\"M112 228a28 28 0 0 1 56 0M121 228a19 19 0 0 1 38 0M130 228a10 10 0 0 1 20 0\"/><path d=\"M168 228a28 28 0 0 1 56 0M177 228a19 19 0 0 1 38 0M186 228a10 10 0 0 1 20 0\"/><path d=\"M224 228a28 28 0 0 1 56 0M233 228a19 19 0 0 1 38 0M242 228a10 10 0 0 1 20 0\"/><path d=\"M280 228a28 28 0 0 1 56 0M289 228a19 19 0 0 1 38 0M298 228a10 10 0 0 1 20 0\"/><path d=\"M336 228a28 28 0 0 1 56 0M345 228a19 19 0 0 1 38 0M354 228a10 10 0 0 1 20 0\"/><path d=\"M392 228a28 28 0 0 1 56 0M401 228a19 19 0 0 1 38 0M410 228a10 10 0 0 1 20 0\"/><path d=\"M-28 242a28 28 0 0 1 56 0M-19 242a19 19 0 0 1 38 0M-10 242a10 10 0 0 1 20 0\"/><path d=\"M28 242a28 28 0 0 1 56 0M37 242a19 19 0 0 1 38 0M46 242a10 10 0 0 1 20 0\"/><path d=\"M84 242a28 28 0 0 1 56 0M93 242a19 19 0 0 1 38 0M102 242a10 10 0 0 1 20 0\"/><path d=\"M140 242a28 28 0 0 1 56 0M149 242a19 19 0 0 1 38 0M158 242a10 10 0 0 1 20 0\"/><path d=\"M196 242a28 28 0 0 1 56 0M205 242a19 19 0 0 1 38 0M214 242a10 10 0 0 1 20 0\"/><path d=\"M252 242a28 28 0 0 1 56 0M261 242a19 19 0 0 1 38 0M270 242a10 10 0 0 1 20 0\"/><path d=\"M308 242a28 28 0 0 1 56 0M317 242a19 19 0 0 1 38 0M326 242a10 10 0 0 1 20 0\"/><path d=\"M364 242a28 28 0 0 1 56 0M373 242a19 19 0 0 1 38 0M382 242a10 10 0 0 1 20 0\"/><path d=\"M0 256a28 28 0 0 1 56 0M9 256a19 19 0 0 1 38 0M18 256a10 10 0 0 1 20 0\"/><path d=\"M56 256a28 28 0 0 1 56 0M65 256a19 19 0 0 1 38 0M74 256a10 10 0 0 1 20 0\"/><path d=\"M112 256a28 28 0 0 1 56 0M121 256a19 19 0 0 1 38 0M130 256a10 10 0 0 1 20 0\"/><path d=\"M168 256a28 28 0 0 1 56 0M177 256a19 19 0 0 1 38 0M186 256a10 10 0 0 1 20 0\"/><path d=\"M224 256a28 28 0 0 1 56 0M233 256a19 19 0 0 1 38 0M242 256a10 10 0 0 1 20 0\"/><path d=\"M280 256a28 28 0 0 1 56 0M289 256a19 19 0 0 1 38 0M298 256a10 10 0 0 1 20 0\"/><path d=\"M336 256a28 28 0 0 1 56 0M345 256a19 19 0 0 1 38 0M354 256a10 10 0 0 1 20 0\"/><path d=\"M392 256a28 28 0 0 1 56 0M401 256a19 19 0 0 1 38 0M410 256a10 10 0 0 1 20 0\"/><path d=\"M-28 270a28 28 0 0 1 56 0M-19 270a19 19 0 0 1 38 0M-10 270a10 10 0 0 1 20 0\"/><path d=\"M28 270a28 28 0 0 1 56 0M37 270a19 19 0 0 1 38 0M46 270a10 10 0 0 1 20 0\"/><path d=\"M84 270a28 28 0 0 1 56 0M93 270a19 19 0 0 1 38 0M102 270a10 10 0 0 1 20 0\"/><path d=\"M140 270a28 28 0 0 1 56 0M149 270a19 19 0 0 1 38 0M158 270a10 10 0 0 1 20 0\"/><path d=\"M196 270a28 28 0 0 1 56 0M205 270a19 19 0 0 1 38 0M214 270a10 10 0 0 1 20 0\"/><path d=\"M252 270a28 28 0 0 1 56 0M261 270a19 19 0 0 1 38 0M270 270a10 10 0 0 1 20 0\"/><path d=\"M308 270a28 28 0 0 1 56 0M317 270a19 19 0 0 1 38 0M326 270a10 10 0 0 1 20 0\"/><path d=\"M364 270a28 28 0 0 1 56 0M373 270a19 19 0 0 1 38 0M382 270a10 10 0 0 1 20 0\"/></g><rect width=\"384\" height=\"14\" fill=\"#6A4529\"/><rect y=\"12\" width=\"384\" height=\"3\" fill=\"#3E2716\"/><g fill=\"#E7DDCB\"><path d=\"M94 226l2-58 2 58zM286 226l2-58 2 58z\"/></g><path d=\"M0 220H384\" stroke=\"#F3EBDB\" stroke-width=\"1.5\" opacity=\".7\"/>",
+  "emblem": {
+   "shape": "circle",
+   "fill": "#F6EEDF",
+   "icon": "#1E3A55"
+  },
+  "rules": "Indigo cloth at the top like the curtain of an old shop, pale wood tones below. Corners are cut, outlines are thin and brown. Indigo is for the main action only. Wording is polite and short, like on a menu."
+ },
+ {
+  "name": "arcade-cartridge",
+  "title": "遊戲卡匣",
+  "mood": "灰色塑膠與紅按鍵",
+  "colours": {
+   "background": "#D9D6CC",
+   "surface": "#F1EFE8",
+   "text": "#22222A",
+   "muted": "#55545C",
+   "primary": "#B3202C",
+   "onPrimary": "#FFFFFF",
+   "soft": "#C3C0D6",
+   "onSoft": "#2B2852",
+   "onHero": "#FFFFFF",
+   "line": "#22222A"
+  },
+  "accents": [
+   "#B3202C",
+   "#2F3C8F",
+   "#1F6B52"
+  ],
+  "headingFont": "mono",
+  "headingSize": 30,
+  "corners": "round",
+  "radius": 6,
+  "buttonRadius": 26,
+  "outline": 2,
+  "shadow": "hard",
+  "rows": "cards",
+  "badge": "tile",
+  "align": "left",
+  "heroHeight": 206,
+  "hero": "<rect width=\"384\" height=\"206\" fill=\"#2F3C8F\"/><path d=\"M0 140H48V124H96V140H144V156H192V140H240V108H288V124H336V92H384V206H0Z\" fill=\"#1F2A6B\"/><path d=\"M0 172H64V188H128V172H208V156H272V172H320V156H384V206H0Z\" fill=\"#1F6B52\"/><g fill=\"#F1EFE8\"><path d=\"M24 22h32v8h16v8H8v-8h16zM150 14h24v8h16v8h-56v-8h16z\" opacity=\".9\"/></g><rect y=\"202\" width=\"384\" height=\"4\" fill=\"#22222A\"/>",
+  "emblem": {
+   "shape": "circle",
+   "fill": "#F6C945",
+   "icon": "#22222A"
+  },
+  "rules": "Grey plastic with red buttons, like a console from the eighties. Black outlines and solid offset shadows. Landscapes are made of steps, as if of big pixels. One red button per screen. Playful, short texts."
+ },
+ {
+  "name": "arcade-sunset",
+  "title": "公路賽車",
+  "mood": "夕陽、棕櫚與海岸公路",
+  "colours": {
+   "background": "#FFF3E4",
+   "surface": "#FFFFFF",
+   "text": "#2B1B2E",
+   "muted": "#6A5668",
+   "primary": "#C23A4B",
+   "onPrimary": "#FFFFFF",
+   "soft": "#FFD9B0",
+   "onSoft": "#5A2A16",
+   "onHero": "#FFFFFF",
+   "line": "#2B1B2E"
+  },
+  "accents": [
+   "#C23A4B",
+   "#C23A4B",
+   "#C23A4B"
+  ],
+  "headingFont": "sans",
+  "headingSize": 34,
+  "corners": "round",
+  "radius": 16,
+  "buttonRadius": 14,
+  "outline": 0,
+  "shadow": "soft",
+  "rows": "together",
+  "badge": "plain",
+  "align": "left",
+  "heroHeight": 230,
+  "hero": "<rect width=\"384\" height=\"230\" fill=\"#6B2348\"/><rect y=\"46\" width=\"384\" height=\"46\" fill=\"#7F2A4A\"/><rect y=\"92\" width=\"384\" height=\"40\" fill=\"#96324A\"/><rect y=\"132\" width=\"384\" height=\"26\" fill=\"#B4434A\"/><path d=\"M0 158H384V230H0Z\" fill=\"#1E5F74\"/><path d=\"M0 170H384M0 184H384\" stroke=\"#3B8CA0\" stroke-width=\"2\"/><path d=\"M384 176Q250 186 150 230H384Z\" fill=\"#3A2A3E\"/><path d=\"M384 196Q330 204 286 230\" stroke=\"#FFE3B0\" stroke-width=\"3\" stroke-dasharray=\"16 12\" fill=\"none\"/><path d=\"M0 160L50 146L96 158H0Z\" fill=\"#3F1A38\"/>",
+  "emblem": {
+   "shape": "circle",
+   "fill": "#FFC46B",
+   "icon": "#5A1E2E"
+  },
+  "rules": "A coast road at sunset in flat bands of colour, everything below it light and quiet. Red is for the main action. White cards with a soft shadow, rows that belong together share one card. Energetic but short texts."
+ }
+]

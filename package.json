@@ -1,6 +1,6 @@
 {
   "name": "appinventor-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "MCP server for creating, editing, building and testing MIT App Inventor 2 apps",
   "license": "MIT",
   "repository": {

@@ -1,9 +1,7 @@
 // Visual styles. App Inventor's components are flat boxes; depth, gradients, shapes and icons come
 // from pictures that are drawn here as SVG and used as backgrounds of arrangements and buttons.
-import iconData from './data/icons.json' with { type: 'json' };
-
-const ICONS: Record<string, string> = iconData;
-export const iconNames = (): string[] => Object.keys(ICONS);
+import { HERO_WIDTH, type OwnStyle, isDark, ownBadge, ownCap, ownEmblem, ownInset, ownSurface, ownTab } from './ownstyles.js';
+import { box, contrast, gradient, icon, leaf, rgb } from './shapes.js';
 
 export interface Style {
   /** In English and Traditional Chinese. */
@@ -15,11 +13,11 @@ export interface Style {
   /** Text on the hero picture. */
   onHero: string;
   /** Colours for badges and decoration. */
-  accents: [string, string, string];
+  accents: readonly string[];
   /** Corner radius of cards. */
   radius: number;
-  /** FontTypeface of headings: 0 default, 2 serif. */
-  headingFont: '0' | '2';
+  /** FontTypeface of headings: 0 default, 2 serif, 3 monospace. */
+  headingFont: '0' | '2' | '3';
   headingSize: number;
   dark?: boolean;
   rules: string;
@@ -73,7 +71,19 @@ export const STYLES = {
 
 export type StyleName = keyof typeof STYLES;
 export const styleNames = Object.keys(STYLES) as [StyleName, ...StyleName[]];
-export const getStyle = (name: StyleName): Style => STYLES[name];
+export const isStyleName = (name: string): name is StyleName => Object.hasOwn(STYLES, name);
+
+/** A built-in style by its name, or one that was designed for the user. */
+export type Look = StyleName | OwnStyle;
+export const lookName = (look: Look): string => (typeof look === 'string' ? look : look.name);
+export function getStyle(look: Look): Style {
+  if (typeof look === 'string') return STYLES[look];
+  const { line: _, ...colours } = look.colours;
+  return {
+    names: [look.title, look.title], moods: [look.mood, look.mood], suits: look.mood, ...colours, accents: look.accents,
+    radius: look.radius, headingFont: ({ sans: '0', serif: '2', mono: '3' } as const)[look.headingFont], headingSize: look.headingSize, dark: isDark(look), rules: look.rules,
+  };
+}
 
 export const ART_KINDS = ['hero', 'symbol', 'card', 'button', 'button-soft', 'field', 'badge', 'tab', 'tab-active', 'icon', 'svg'] as const;
 export interface Art {
@@ -92,24 +102,10 @@ export interface Art {
 }
 
 /** Space that the drawing leaves free around a card, button or field, for its shadow. Content starts after it. */
-export const artInset = (style: StyleName): number => ({ swiss: 0, daylight: 0, dusk: 0, pop: 5, organic: 0, deco: 1 })[style];
+export const artInset = (look: Look): number => (typeof look !== 'string' ? ownInset(look) : { swiss: 0, daylight: 0, dusk: 0, pop: 5, organic: 0, deco: 1 }[look]);
 
 /** Width of the left and right slice of a card or field; 0 if the style needs no slices. */
-export const artCap = (style: StyleName): number => ({ swiss: 0, daylight: 18, dusk: 18, pop: 20, organic: 24, deco: 18 })[style];
-
-const icon = (name: string, x: number, y: number, size: number, colour: string, stroke = 2) => {
-  const body = ICONS[name];
-  if (!body) throw new Error(`There is no icon "${name}". Available: ${iconNames().join(', ')}.`);
-  return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${colour}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
-};
-const gradient = (id: string, from: string, to: string, direction = 'x1="0" y1="0" x2="1" y2="1"') => `<linearGradient id="${id}" ${direction}><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient>`;
-const box = (x: number, y: number, w: number, h: number, r: number, rest: string) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.max(0, Math.min(r, w / 2, h / 2))}" ${rest}/>`;
-/** A rectangle whose top left and bottom right corners are much rounder. */
-const leaf = (w: number, h: number, big: number, small: number) => {
-  const a = Math.min(big, h / 2);
-  const b = Math.min(small, h / 2);
-  return `M${a} 0H${w - b}Q${w} 0 ${w} ${b}V${h - a}Q${w} ${h} ${w - a} ${h}H${b}Q0 ${h} 0 ${h - b}V${a}Q0 0 ${a} 0Z`;
-};
+export const artCap = (look: Look): number => (typeof look !== 'string' ? ownCap(look) : { swiss: 0, daylight: 18, dusk: 18, pop: 20, organic: 24, deco: 18 }[look]);
 
 /** Scenery behind the heading. It may be stretched to the width of the screen, so it contains nothing round. */
 const heroes: Record<StyleName, (w: number, h: number) => string> = {
@@ -134,7 +130,8 @@ const heroes: Record<StyleName, (w: number, h: number) => string> = {
 };
 
 /** The subject of the hero with the app's own symbol in it. Keeps its size on every screen, at the right edge of the hero. */
-function subject(name: StyleName, w: number, h: number, symbol: string): string {
+function subject(name: Look, w: number, h: number, symbol: string): string {
+  if (typeof name !== 'string') return ownEmblem(name, w, h, symbol);
   const at = (x: number, y: number, size: number, c: string, stroke?: number) => icon(symbol, x - size / 2, y - size / 2, size, c, stroke);
   const cloud = (x: number, y: number) => `<path d="M${x} ${y}h62a10 10 0 0 0-8-16 16 16 0 0 0-29-4 13 13 0 0 0-19 8 8 8 0 0 0-6 12Z" fill="#FFFFFF" opacity=".88"/>`;
   switch (name) {
@@ -154,7 +151,8 @@ function subject(name: StyleName, w: number, h: number, symbol: string): string 
   }
 }
 
-function surface(name: StyleName, kind: 'card' | 'button' | 'button-soft' | 'field', w: number, h: number): string {
+function surface(name: Look, kind: 'card' | 'button' | 'button-soft' | 'field', w: number, h: number): string {
+  if (typeof name !== 'string') return ownSurface(name, kind, w, h);
   const s = getStyle(name);
   const main = kind === 'button';
   const fill = main ? s.primary : kind === 'button-soft' ? s.soft : s.surface;
@@ -181,7 +179,8 @@ function surface(name: StyleName, kind: 'card' | 'button' | 'button-soft' | 'fie
   }
 }
 
-function badge(name: StyleName, w: number, symbol: string, tone: number): string {
+function badge(name: Look, w: number, symbol: string, tone: number): string {
+  if (typeof name !== 'string') return ownBadge(name, w, symbol, tone);
   const s = getStyle(name);
   const colour = s.accents[tone % 3]!;
   const glyph = (c: string, share = 0.52, stroke = 2) => icon(symbol, (w * (1 - share)) / 2, (w * (1 - share)) / 2, w * share, c, stroke);
@@ -194,7 +193,8 @@ function badge(name: StyleName, w: number, symbol: string, tone: number): string
   }
 }
 
-function tab(name: StyleName, w: number, h: number, symbol: string, active: boolean): string {
+function tab(name: Look, w: number, h: number, symbol: string, active: boolean): string {
+  if (typeof name !== 'string') return ownTab(name, w, h, symbol, active);
   const s = getStyle(name);
   const size = 24;
   const at = (c: string) => icon(symbol, (w - size) / 2, (h - size) / 2, size, c);
@@ -206,19 +206,23 @@ function tab(name: StyleName, w: number, h: number, symbol: string, active: bool
 }
 
 /** The drawing as a complete SVG document, in the units App Inventor uses for Width and Height. */
-export function drawArt(name: StyleName, a: Art): string {
+export function drawArt(name: Look, a: Art): string {
   const { width: w, height: h } = a;
   const s = getStyle(name);
   const symbol = () => { if (!a.icon) throw new Error(`Give an icon for the kind ${a.kind}.`); return a.icon; };
   let body: string;
   let left = 0;
   let span = w;
+  let tall = h;
   switch (a.kind) {
     case 'svg': {
       if (!a.svg || !/^\s*<svg[\s>][\s\S]*<\/svg>\s*$/.test(a.svg)) throw new Error('Give a complete <svg> element for the kind svg.');
       return a.svg;
     }
-    case 'hero': body = heroes[name](w, h); break;
+    case 'hero':
+      if (typeof name === 'string') body = heroes[name](w, h);
+      else { body = name.hero; span = HERO_WIDTH; tall = name.heroHeight; }
+      break;
     case 'symbol': body = subject(name, w, h, symbol()); break;
     case 'badge': body = badge(name, Math.min(w, h), symbol(), a.tone ?? 0); break;
     case 'tab': case 'tab-active': body = tab(name, w, h, symbol(), a.kind === 'tab-active'); break;
@@ -233,7 +237,7 @@ export function drawArt(name: StyleName, a: Art): string {
       body = surface(name, a.kind, whole, h);
     }
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${left} 0 ${span} ${h}" preserveAspectRatio="none">${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${left} 0 ${span} ${tall}" preserveAspectRatio="none">${body}</svg>`;
 }
 
 // --- a complete example screen, used for the previews and as a pattern for the assistant
@@ -258,9 +262,30 @@ export const DEFAULT_SAMPLE: Sample = {
 
 const CLEAR = '#FFFFFF00';
 /** Phones are 360 to 412 units wide. Pictures drawn for a width in between are hardly distorted on any of them. */
-const WIDTH = 384;
+const WIDTH = HERO_WIDTH;
 
-export function exampleScreen(name: StyleName, sample: Sample): Example {
+/** How the example is arranged. */
+function layoutOf(look: Look) {
+  if (typeof look !== 'string') {
+    const centred = look.align === 'centre';
+    return {
+      centred, grouped: look.rows !== 'cards', boxed: look.rows === 'together', heroHeight: look.heroHeight, heroFile: 'hero.png', headingAt: '2', belowText: 22,
+      symbol: centred ? { width: 64, height: 64 } : { width: 128, height: look.heroHeight }, belowSymbol: 10,
+      tabText: contrast(rgb(look.colours.primary), rgb(look.colours.surface)) >= 4.5 ? look.colours.primary : look.colours.text,
+    };
+  }
+  const centred = look === 'deco';
+  const heroHeight = look === 'swiss' || look === 'dusk' ? 248 : 204;
+  const s = getStyle(look);
+  return {
+    centred, grouped: look === 'daylight' || look === 'dusk' || look === 'swiss', boxed: look === 'daylight' || look === 'dusk', heroHeight, heroFile: `hero.${look === 'organic' ? 'png' : 'jpg'}`,
+    headingAt: look === 'swiss' ? '3' : '2', belowText: look === 'dusk' ? 84 : 22,
+    symbol: { width: centred ? 44 : look === 'swiss' ? 140 : 128, height: centred ? 44 : heroHeight }, belowSymbol: 18,
+    tabText: s.dark || look === 'pop' ? s.text : s.primary,
+  };
+}
+
+export function exampleScreen(name: Look, sample: Sample): Example {
   const s = getStyle(name);
   const assets: Example['assets'] = [];
   const components: AddOperation[] = [];
@@ -271,25 +296,22 @@ export function exampleScreen(name: StyleName, sample: Sample): Example {
   const text = (id: string, parent: string, value: string, size: number, colour: string, more: AddOperation['properties'] = {}) =>
     add('Label', id, parent, { Text: value, FontSize: size, TextColor: colour, HasMargins: false, ...more });
 
-  const centred = name === 'deco';
-  const grouped = name === 'daylight' || name === 'dusk' || name === 'swiss';
+  const { centred, grouped, boxed, heroHeight, symbol, ...layout } = layoutOf(name);
   const inset = artInset(name);
   const side = 20 - inset;
-  const heroHeight = name === 'swiss' || name === 'dusk' ? 248 : 204;
   const screen = {
     TitleVisible: false, ShowStatusBar: true, Scrollable: false, ScreenOrientation: 'portrait', BackgroundColor: s.background, PrimaryColor: s.primary, PrimaryColorDark: s.dark ? s.background : s.text, AccentColor: s.primary,
   };
 
   const heading = { FontBold: true, FontTypeface: s.headingFont, Width: 'fill', TextAlignment: centred ? '1' : '0' };
-  const hero = add(centred ? 'VerticalArrangement' : 'HorizontalArrangement', 'Hero', undefined, { Width: 'fill', Height: heroHeight, BackgroundColor: CLEAR, AlignVertical: centred ? '3' : '1', ...centred && { AlignHorizontal: '3' }, Image: picture(`hero.${name === 'organic' ? 'png' : 'jpg'}`, { kind: 'hero', width: WIDTH, height: heroHeight }) });
-  const symbol = { width: centred ? 44 : name === 'swiss' ? 140 : 128, height: centred ? 44 : heroHeight };
+  const hero = add(centred ? 'VerticalArrangement' : 'HorizontalArrangement', 'Hero', undefined, { Width: 'fill', Height: heroHeight, BackgroundColor: CLEAR, AlignVertical: centred ? '3' : '1', ...centred && { AlignHorizontal: '3' }, Image: picture(layout.heroFile, { kind: 'hero', width: WIDTH, height: heroHeight }) });
   const subjectImage = () => add('Image', 'HeroSymbol', hero, { Picture: picture('symbol.png', { kind: 'symbol', icon: sample.symbol, ...symbol }), Width: symbol.width, Height: symbol.height });
-  if (centred) { subjectImage(); gap(hero, { Height: 18 }); } else gap(hero, { Width: 20 });
-  const heroText = add('VerticalArrangement', 'HeroText', hero, { Width: 'fill', ...!centred && { Height: 'fill' }, BackgroundColor: CLEAR, AlignVertical: name === 'swiss' ? '3' : '2' });
+  if (centred) { subjectImage(); gap(hero, { Height: layout.belowSymbol }); } else gap(hero, { Width: 20 });
+  const heroText = add('VerticalArrangement', 'HeroText', hero, { Width: 'fill', ...!centred && { Height: 'fill' }, BackgroundColor: CLEAR, AlignVertical: layout.headingAt });
   text('Heading', heroText, sample.heading, s.headingSize, s.onHero, heading);
   gap(heroText, { Height: 6 });
   text('Subtitle', heroText, sample.subtitle, 16, s.onHero, { Width: 'fill', TextAlignment: heading.TextAlignment });
-  gap(heroText, { Height: name === 'dusk' ? 84 : 22 });
+  gap(heroText, { Height: layout.belowText });
   if (!centred) subjectImage();
 
   const row = add('HorizontalArrangement', 'Page', undefined, { Width: 'fill', Height: 'fill', BackgroundColor: CLEAR });
@@ -298,7 +320,6 @@ export function exampleScreen(name: StyleName, sample: Sample): Example {
   gap(row, { Width: side });
   gap(content, { Height: 16 });
   const rowHeight = 72 + inset * 2;
-  const boxed = grouped && name !== 'swiss';
   // Rows that belong together share one card, where the style wants it.
   const cardHeight = boxed ? rowHeight * sample.items.length : rowHeight;
   const cap = artCap(name);
@@ -338,7 +359,7 @@ export function exampleScreen(name: StyleName, sample: Sample): Example {
     const n = i + 1;
     const one = add('VerticalArrangement', `Tab${n}`, bar, { Width: 'fill', BackgroundColor: CLEAR, AlignHorizontal: '3' });
     add('Image', `TabIcon${n}`, one, { Picture: picture(`tab-${t.icon}${i ? '' : '-active'}.png`, { kind: i ? 'tab' : 'tab-active', icon: t.icon, width: 72, height: 34 }), Width: 72, Height: 34, Clickable: true });
-    text(`TabText${n}`, one, t.text, 13, i ? s.muted : s.dark || name === 'pop' ? s.text : s.primary, { Width: 'fill', TextAlignment: '1', FontBold: !i });
+    text(`TabText${n}`, one, t.text, 13, i ? s.muted : layout.tabText, { Width: 'fill', TextAlignment: '1', FontBold: !i });
   });
   const seen = new Set<string>();
   return { assets: assets.filter((a) => !seen.has(a.name) && seen.add(a.name)), screen, components };
@@ -348,7 +369,7 @@ const escape = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)}
 const css = (v: unknown) => (typeof v === 'number' ? `${v}px` : undefined);
 
 /** Shows an example the way App Inventor lays it out. Only covers what exampleScreen uses. */
-export function exampleHtml(name: StyleName, sample: Sample): string {
+export function exampleHtml(name: Look, sample: Sample): string {
   const { assets, screen, components } = exampleScreen(name, sample);
   const url = new Map(assets.map((a) => [a.name, `data:image/svg+xml;base64,${Buffer.from(drawArt(name, a)).toString('base64')}`]));
   const picture = (file: unknown) => (file ? `background:url(${url.get(String(file))}) 0 0/100% 100%;` : '');
@@ -358,7 +379,7 @@ export function exampleHtml(name: StyleName, sample: Sample): string {
     const across = vertical ? p.Width : p.Height;
     const size = `flex:${along === 'fill' ? '1 1 0' : '0 0 auto'};${vertical ? 'height' : 'width'}:${css(along) ?? 'auto'};${vertical ? 'width' : 'height'}:${across === 'fill' ? '100%' : css(across) ?? 'auto'};min-width:0;box-sizing:border-box;`;
     const colour = p.BackgroundColor && p.BackgroundColor !== CLEAR ? `background:${p.BackgroundColor};` : '';
-    const font = `font-size:${p.FontSize ?? 14}px;font-weight:${p.FontBold ? 700 : 400};color:${p.TextColor ?? '#000'};text-align:${p.TextAlignment === '1' ? 'center' : 'left'};${p.FontTypeface === '2' ? 'font-family:Georgia,"Noto Serif TC","Noto Serif SC",serif;' : ''}`;
+    const font = `font-size:${p.FontSize ?? 14}px;font-weight:${p.FontBold ? 700 : 400};color:${p.TextColor ?? '#000'};text-align:${p.TextAlignment === '1' ? 'center' : 'left'};${p.FontTypeface === '2' ? 'font-family:Georgia,"Noto Serif TC","Noto Serif SC",serif;' : p.FontTypeface === '3' ? 'font-family:"Roboto Mono",Consolas,Menlo,"Noto Sans TC","Microsoft JhengHei",monospace;' : ''}`;
     if (c.type === 'Label') return `<div style="${size}${font}${colour}line-height:1.25">${escape(String(p.Text))}</div>`;
     if (c.type === 'Image') return `<div style="${size}${picture(p.Picture)}"></div>`;
     if (c.type === 'Button') return `<div style="${size}${picture(p.Image)}${font}display:flex;align-items:center;justify-content:center">${escape(String(p.Text))}</div>`;

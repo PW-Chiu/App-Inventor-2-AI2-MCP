@@ -1,6 +1,8 @@
 // Design advice: a guide for the assistant, and hints about what will look bad in a design.
 import { type Component, walkComponents } from './design.js';
-import { DEFAULT_SAMPLE, type StyleName, STYLES, artCap, artInset, exampleScreen, getStyle, styleNames } from './styles.js';
+import type { OwnStyle } from './ownstyles.js';
+import { type Rgb, contrast } from './shapes.js';
+import { DEFAULT_SAMPLE, type Look, STYLES, artCap, artInset, exampleScreen, getStyle, lookName, styleNames } from './styles.js';
 
 /** How to design, without the parts that depend on the style. */
 const GUIDE = `# Design guide
@@ -52,15 +54,16 @@ const COLOURS = ['background', 'surface', 'text', 'muted', 'primary', 'onPrimary
 
 const styleList = () => styleNames.map((n) => `- ${n}: ${STYLES[n].moods[0]}. Suits ${STYLES[n].suits}.`).join('\n');
 
-export function designGuide(name?: StyleName, sample = DEFAULT_SAMPLE): string {
-  if (!name) return `${GUIDE}\n## Styles\nFor a new app or a redesign, call choose_style first. If the style is known, call design_guide again with it to get its colours, rules and an example.\n${styleList()}\n`;
-  const s = getStyle(name);
-  const { assets, screen, components } = exampleScreen(name, sample);
+export function designGuide(look?: Look, sample = DEFAULT_SAMPLE, saved: OwnStyle[] = []): string {
+  if (!look) return `${GUIDE}\n## Styles\nFor a new app or a redesign, call choose_style first. If the style is known, call design_guide again with it to get its colours, rules and an example.\n${styleList()}\n${saved.map((s) => `- ${s.name}: ${s.title}. ${s.mood}. Designed for this user.\n`).join('')}If the user describes a look of their own, design styles for it and pass them to choose_style.\n`;
+  const s = getStyle(look);
+  const name = lookName(look);
+  const { assets, screen, components } = exampleScreen(look, sample);
   return `${GUIDE}
 ## Style: ${name} (${s.moods[0]})
 ${s.rules}
-Colours, use nothing else except #B3261E for errors${s.dark ? ' (#FFB4AB on this dark ground)' : ''}: ${COLOURS.map((c) => `${c} ${s[c]}`).join(', ')}.
-Headings: size ${s.headingSize}, bold, FontTypeface ${s.headingFont}. Pictures of cards, buttons and fields have an inset of ${artInset(name)} on each side, included in their size. ${artCap(name) ? `The left and right slices of cards and fields are ${artCap(name)} wide, the middle one can be drawn 40 wide.` : 'This style needs no slices: cards and fields are one picture.'}
+Colours, use nothing else except #B3261E for errors${s.dark ? ' (#FFB4AB on this dark ground)' : ''}: ${COLOURS.map((c) => `${c} ${s[c]}`).join(', ')}${typeof look === 'string' ? '' : `, line ${look.colours.line}`}.
+Headings: size ${s.headingSize}, bold, FontTypeface ${s.headingFont}. Pictures of cards, buttons and fields have an inset of ${artInset(look)} on each side, included in their size. ${artCap(look) ? `The left and right slices of cards and fields are ${artCap(look)} wide, the middle one can be drawn 40 wide.` : 'This style needs no slices: cards and fields are one picture.'}
 Keep this style on all screens of the app.
 
 ## Example screen
@@ -70,7 +73,6 @@ It shows how the parts fit together. Keep the construction, but arrange the cont
 `;
 }
 
-type Rgb = [number, number, number];
 const WHITE: Rgb = [255, 255, 255];
 const BLACK: Rgb = [0, 0, 0];
 
@@ -79,17 +81,6 @@ const colour = (value: unknown): Rgb | undefined => {
   const m = /^&H([0-9A-F]{2})([0-9A-F]{2})([0-9A-F]{2})([0-9A-F]{2})$/i.exec(String(value ?? ''));
   return m && m[1]!.toUpperCase() === 'FF' ? [parseInt(m[2]!, 16), parseInt(m[3]!, 16), parseInt(m[4]!, 16)] : undefined;
 };
-
-const luminance = (c: Rgb) => {
-  const [r, g, b] = c.map((x) => (x / 255 <= 0.04045 ? x / 255 / 12.92 : ((x / 255 + 0.055) / 1.055) ** 2.4)) as Rgb;
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-
-/** Contrast ratio as defined by WCAG, from 1 to 21. */
-export function contrast(a: Rgb, b: Rgb): number {
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
-  return (light + 0.05) / (dark + 0.05);
-}
 
 const BUTTONS = new Set(['Button', 'ListPicker', 'ImagePicker', 'ContactPicker', 'DatePicker', 'TimePicker', 'PhoneNumberPicker']);
 const INPUTS = new Set(['TextBox', 'PasswordTextBox']);

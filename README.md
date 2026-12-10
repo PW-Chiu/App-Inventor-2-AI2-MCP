@@ -14,7 +14,7 @@ One sentence becomes a quiz app: choose a style, watch the components and blocks
 
 - **Create and edit apps**: screens, components, blocks and assets, in your App Inventor account or in `.aia` files.
 - **Watch it work**: components and blocks appear one by one in the App Inventor window, mostly without reloading the page.
-- **Designed, not generated**: six visual styles to choose from with previews of your own app, pictures and icons drawn to match, and automatic checks for colours, spacing and buttons.
+- **Designed, not generated**: describe the look you want and choose from styles designed for it, or take one of six built-in ones, all with previews of your own app. Pictures and icons are drawn to match, and colours, spacing and buttons are checked automatically.
 - **Test in an emulator**: connects MIT AI2 Companion by itself, then reads the screen, taps, types and swipes.
 - **Or test on your own phone**: without an emulator, it shows the AI Companion's QR code for you to scan.
 - **Repeat tests automatically**: saves tests of your app and runs them all again after a change, quietly or, if you ask to see it, in front of you.
@@ -225,7 +225,13 @@ Component names, members, variables and socket types are checked before anything
 
 ## Design
 
-For a new app, a window opens with previews of your own app in six styles. Click one, or let chance decide; the same style is never picked twice in a row. You can also just name a style, or describe your own.
+For a new app, a window opens with previews of your own app in six styles. Click one, or let chance decide; the same style is never picked twice in a row. You can also just name a style.
+
+Or describe the look in your own words, in the chat or in the window: "like an old tea house, dark wood, quiet". The assistant then designs new styles for it, with their own colours, shapes, lines, shadows and scenery, and shows them in the same window. Say what should be different, and it tries again. Styles whose texts would be hard to read are sent back before you see them. The ones you choose are kept on your computer and offered for your next apps.
+
+![Three styles for "an old tea house, dark wood, quiet"](docs/own-styles.jpg)
+
+The built-in ones:
 
 ![The six styles](docs/styles.jpg)
 

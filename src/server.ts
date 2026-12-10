@@ -16,10 +16,12 @@ import { BLOCK_GUIDE } from './guide.js';
 import { Project, backUp, exclusive, exists, listBackups, projectPath, readBackup, replaceFile, writeProject } from './project.js';
 import { serializeXml } from './xml.js';
 import { designGuide, designHints } from './style.js';
-import { ART_KINDS, STYLES, iconNames, styleNames } from './styles.js';
+import { ownStyleProblems, ownStyleSchema } from './ownstyles.js';
+import { iconNames } from './shapes.js';
+import { ART_KINDS, type Look, getStyle, isStyleName, lookName, styleNames } from './styles.js';
 import { LANGUAGES, Studio } from './studio.js';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 /** For clients that show a picture for each server. */
 const icon = (() => {
@@ -74,7 +76,7 @@ const reply = (value: unknown) => ({ content: [{ type: 'text' as const, text: ty
 export function createServer(browser = new AppInventorBrowser(), devices = new Devices(), finder = new ExtensionFinder(browser.dataDir), studio = new Studio(browser.dataDir)): McpServer {
   const server = new McpServer({ name: 'appinventor-mcp', title: 'App Inventor 2 MCP', version: VERSION, ...icon && { icons: icon } }, {
     instructions: 'Creates and edits MIT App Inventor 2 projects, either as .aia files or directly in the user\'s account. Typical order: create_project or inspect_project, '
-      + 'choose_style (for a new app or a redesign; the user picks a look), draw_assets, edit_components, block_guide (once), edit_blocks, validate_project. Apps should look professionally designed without the user having to ask: follow the guide that choose_style returns (design_guide shows it again), act on the designHints that edit_components returns, and judge the result in a screenshot. If the built-in components cannot do something, look for an extension with find_extension. Every change keeps the previous state as the only backup, so restore_backup undoes just the last change. '
+      + 'choose_style (for a new app or a redesign; the user picks a look, and if they describe one in their own words, you design styles for it), draw_assets, edit_components, block_guide (once), edit_blocks, validate_project. Apps should look professionally designed without the user having to ask: follow the guide that choose_style returns (design_guide shows it again), act on the designHints that edit_components returns, and judge the result in a screenshot. If the built-in components cannot do something, look for an extension with find_extension. Every change keeps the previous state as the only backup, so restore_backup undoes just the last change. '
       + 'For the account, call connect_app_inventor, then list_projects to find a project or upload_project to add a file, and pass "project:<id>" as the file. '
       + 'Such edits appear in the Chrome window, and the result contains the errors and warnings App Inventor itself reports. '
       + 'Each edit takes several seconds to be saved, so combine operations into few calls. '
@@ -233,11 +235,25 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
     tabs: z.array(z.object({ icon: iconName, text: z.string() })).min(2).max(4),
   }).describe('What the main screen of this app could show, in the language of the app. The previews are made from it');
 
+  const styleName = z.string().describe(`A built-in style (${styleNames.join(', ')}) or the name of one that was designed for the user`);
+  const findLook = async (name: string): Promise<Look> => {
+    const look = isStyleName(name) ? name : await studio.own.find(name);
+    if (!look) throw new Error(`There is no style "${name}". Available: ${[...styleNames, ...(await studio.own.chosen()).map((s) => s.name)].join(', ')}. Pass new ones to choose_style first.`);
+    return look;
+  };
+  /** Remembers that an app uses it. */
+  const useLook = async (look: Look) => {
+    await studio.remember(lookName(look));
+    if (typeof look !== 'string') await studio.own.choose(look.name);
+  };
+
   server.registerTool('choose_style', {
-    description: `Let the user choose one of ${styleNames.length} visual styles from previews of their own app, then get the design guide for it. Use this before designing a new app or restyling one, also if the user did not ask for a nice design. `
-      + 'how "window" opens the previews in a window on this computer and waits until the user clicks one, so tell them to look for it. "picture" returns them as a picture, for users who are not at this computer: show it, ask, and then call design_guide with the answer. "random" picks one; use it if the user leaves the choice to you or wants a surprise.',
+    description: `Let the user choose a visual style from previews of their own app, then get the design guide for it. Use this before designing a new app or restyling one, also if the user did not ask for a nice design. Without styles, it shows the ${styleNames.length} built-in ones and those the user chose before. `
+      + 'If the user describes a look, a mood, a place, a time or a brand, in whatever words, design three styles for it and pass them as styles: three clearly different readings of the description, not one in three colours. If they want one of them changed, pass the changed one again, alone or with variants. '
+      + 'how "window" opens the previews in a window on this computer and waits until the user clicks one or types a wish, so tell them to look for it. "picture" returns them as a picture, for users who are not at this computer: show it, ask, and then call design_guide with the answer. "random" picks one; use it if the user leaves the choice to you or wants a surprise.',
     inputSchema: {
       sample,
+      styles: z.array(ownStyleSchema).min(1).max(6).optional().describe('Styles you designed from the description of the user. Texts must have a contrast of 4.5, also on the hero'),
       how: z.enum(['window', 'picture', 'random']).default('window'),
       language: z.enum(LANGUAGES).default('en').describe('Language of the preview page: zh-TW for everyone who speaks Chinese'),
     },
@@ -246,29 +262,47 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
     for (const name of [a.sample.symbol, ...a.sample.items.map((x) => x.icon), ...a.sample.tabs.map((x) => x.icon)]) {
       if (!iconNames().includes(name)) throw new Error(`There is no icon "${name}". Available: ${iconNames().join(', ')}.`);
     }
-    if (a.how === 'picture') {
-      const { file: saved, data } = await studio.picture(a.sample, a.language);
-      const list = styleNames.map((n, i) => `${i + 1} = ${n} (${STYLES[n].names[LANGUAGES.indexOf(a.language)]})`).join(', ');
-      return { content: [{ type: 'text' as const, text: `Previews saved as ${saved}. Show them to the user and ask for a number: ${list}. Then call design_guide with that style.` }, { type: 'image' as const, mimeType: 'image/jpeg', data: data.toString('base64') }] };
+    if (a.styles) {
+      const names = a.styles.map((s) => s.name);
+      const wrong = names.find((n, i) => names.indexOf(n) !== i || isStyleName(n) || n === 'random');
+      if (wrong) throw new Error(`Give each style a name of its own; "${wrong}" is already used.`);
+      const problems = a.styles.flatMap((s) => ownStyleProblems(s).map((p) => `${s.name}: ${p}`));
+      // Drawings that are not valid cannot be looked at.
+      if (!problems.some((p) => p.includes(': hero: '))) problems.push(...await studio.heroProblems(a.styles));
+      if (problems.length) throw new Error(`The user has not seen these styles yet. Correct them and call this again:\n- ${problems.join('\n- ')}`);
+      await studio.own.suggest(a.styles);
     }
-    const answer = a.how === 'random' ? 'random' : await studio.choose(a.sample, a.language, 240_000);
-    if (!answer) return reply(`The user did not choose a style: the window was closed or four minutes passed. Ask them which one they want (${styleNames.map((n) => STYLES[n].names[LANGUAGES.indexOf(a.language)]).join(', ')}) or whether to pick one at random.`);
-    const style = answer === 'random' ? await studio.random() : answer;
-    await studio.remember(style);
-    return reply(`${answer === 'random' ? 'Picked at random' : 'The user chose'}: ${style} (${STYLES[style].names[LANGUAGES.indexOf(a.language)]}). Tell the user.\n\n${designGuide(style, a.sample)}`);
+    const looks: Look[] = a.styles ?? [...styleNames, ...(await studio.own.chosen()).slice(0, 6)];
+    const title = (l: Look) => getStyle(l).names[LANGUAGES.indexOf(a.language)]!;
+    if (a.how === 'picture') {
+      const { file: saved, data } = await studio.picture(looks, a.sample, a.language);
+      const list = looks.map((l, i) => `${i + 1} = ${lookName(l)} (${title(l)})`).join(', ');
+      return { content: [{ type: 'text' as const, text: `Previews saved as ${saved}. Show them to the user and ask for a number, or for what should be different: ${list}. Then call design_guide with that style.` }, { type: 'image' as const, mimeType: 'image/jpeg', data: data.toString('base64') }] };
+    }
+    const answer = a.how === 'random' ? 'random' : await studio.choose(looks, a.sample, a.language, 240_000);
+    if (!answer) return reply(`The user did not choose a style: the window was closed or four minutes passed. Ask them which one they want (${looks.map(title).join(', ')}), whether to pick one at random, or what look they have in mind.`);
+    if (typeof answer === 'object' && 'wish' in answer) return reply(`The user chose none of them and typed this wish into the window: ${JSON.stringify(answer.wish)}\nDesign styles for it and call choose_style again with them as styles. The window showed: ${looks.map((l, i) => `${i + 1} = ${lookName(l)} (${title(l)})`).join(', ')}.`);
+    const look = await findLook(answer === 'random' ? await studio.random(a.styles ? looks.map(lookName) : styleNames) : answer.style);
+    await useLook(look);
+    return reply(`${answer === 'random' ? 'Picked at random' : 'The user chose'}: ${lookName(look)} (${title(look)}). Tell the user.\n\n${designGuide(look, a.sample)}`);
   });
 
   server.registerTool('design_guide', {
     description: 'How to make an app look and feel professionally designed with App Inventor\'s components. With a style, it includes the colours, the rules and an example screen of that style. choose_style returns the same, so call this to read it again, to continue an app whose style is known, or to see the list of styles.',
-    inputSchema: { style: z.enum(styleNames).optional() },
+    inputSchema: { style: styleName.optional() },
     annotations: { readOnlyHint: true },
-  }, (a) => reply(designGuide(a.style)));
+  }, async (a) => {
+    if (!a.style) return reply(designGuide(undefined, undefined, await studio.own.chosen()));
+    const look = await findLook(a.style);
+    if (typeof look !== 'string') await studio.own.choose(look.name);
+    return reply(designGuide(look));
+  });
 
   server.registerTool('draw_assets', {
     description: 'Draw pictures in the chosen style and add them to the project: the big picture at the top (hero), backgrounds for cards, buttons and text fields, badges, tabs and icons. Draw all that are needed in one call, because adding assets reloads the App Inventor page.',
     inputSchema: {
       file,
-      style: z.enum(styleNames),
+      style: styleName,
       assets: z.array(z.object({
         name: z.string().regex(/^[\w-]+\.(png|jpg)$/, 'Use letters, digits, - and _, ending in .png or .jpg').describe('File name. Use .png, or .jpg for large pictures without transparent parts'),
         kind: z.enum(ART_KINDS).describe('hero: scenery behind the heading. symbol: its subject, with an icon. badge: icon for a list row. tab, tab-active: icon for the bottom navigation. icon: plain icon. svg: your own drawing'),
@@ -287,7 +321,7 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
     const twice = names.find((n, i) => names.indexOf(n) !== i);
     if (twice) throw new Error(`"${twice}" occurs twice.`);
     const existing = names.filter((n) => p.asset(n));
-    const files = await studio.paint(a.style, a.assets);
+    const files = await studio.paint(await findLook(a.style), a.assets);
     if (existing.length) await requireConsent(`These assets already exist and would be replaced: ${existing.join(', ')}.`, a.confirm);
     files.forEach((data, i) => p.setAsset(names[i]!, data));
     return { added: names.map((name, i) => ({ name, bytes: files[i]!.length })) };

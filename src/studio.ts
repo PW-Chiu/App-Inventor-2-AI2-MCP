@@ -4,39 +4,55 @@ import path from 'node:path';
 import { chromium, type Browser } from 'playwright-core';
 import { findChrome } from './browser.js';
 import { type Flow, type FlowResult, describeProblem, describeStep } from './flows.js';
-import { type Art, type Sample, type StyleName, STYLES, drawArt, exampleHtml, styleNames } from './styles.js';
+import { HERO_WIDTH, type OwnStyle, OwnStyles, headingArea } from './ownstyles.js';
+import { contrast, rgb, type Rgb } from './shapes.js';
+import { type Art, type Look, type Sample, drawArt, exampleHtml, getStyle, lookName } from './styles.js';
 
 export const LANGUAGES = ['en', 'zh-TW'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 const WORDS = {
-  en: { title: 'Choose a look for your app', hint: 'Click the one you like. Colours and texts can still be changed later.', random: 'Surprise me' },
-  'zh-TW': { title: '選一個喜歡的風格', hint: '點一下喜歡的畫面。之後還可以再改顏色和文字。', random: '隨機選一個' },
+  en: {
+    title: 'Choose a look for your app', hint: 'Click the one you like. Colours and texts can still be changed later.', random: 'Surprise me', saved: 'Your own',
+    wish: 'Or describe the look you want', send: 'Design it', idea: 'For example: an old tea house, dark wood, quiet', change: 'For example: the second one, but brighter',
+  },
+  'zh-TW': {
+    title: '選一個喜歡的風格', hint: '點一下喜歡的畫面。之後還可以再改顏色和文字。', random: '隨機選一個', saved: '你的風格',
+    wish: '或說說你想要的感覺', send: '幫我設計', idea: '例如：像老茶館，深色木頭，安靜一點', change: '例如：第二個不錯，但再亮一點',
+  },
 } as const;
+const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-const previewPage = (sample: Sample, language: Language) => {
+/** Without the part for wishes, it is a picture to look at. */
+const previewPage = (looks: Look[], sample: Sample, language: Language, live: boolean) => {
   const words = WORDS[language];
   const at = LANGUAGES.indexOf(language);
+  const designed = looks.every((l) => typeof l !== 'string');
   return `<!DOCTYPE html><html lang="${language}"><meta charset="utf-8"><title>${words.title}</title><style>
     body{margin:0;background:#E9EAEC;color:#16181D;font-family:'Segoe UI','Microsoft JhengHei','PingFang TC',system-ui,sans-serif}
-    header{display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:1180px;margin:auto;padding:28px 24px 20px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:1180px;margin:auto;padding:28px 24px 20px;box-sizing:border-box}
     h1{margin:0 0 4px;font-size:28px}p{margin:0;color:#50545E}
-    #random{font:600 16px inherit;font-family:inherit;padding:14px 24px;border:0;border-radius:12px;background:#16181D;color:#fff;cursor:pointer;white-space:nowrap}
-    main{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px 20px;max-width:1180px;margin:auto;padding:0 24px 40px;justify-items:center}
+    #random,form button{font:600 16px inherit;font-family:inherit;padding:14px 24px;border:0;border-radius:12px;background:#16181D;color:#fff;cursor:pointer;white-space:nowrap}
+    form{display:flex;align-items:center;gap:12px;max-width:1132px;margin:0 auto 28px;padding:0 24px}
+    label{font-weight:600;white-space:nowrap}input{flex:1;min-width:0;font:16px inherit;font-family:inherit;padding:13px 16px;border:1px solid #8A8F99;border-radius:12px;background:#fff;color:inherit}
+    main{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px 20px;max-width:1180px;margin:auto;padding:0 24px 40px;justify-items:center;box-sizing:border-box}
     main button{all:unset;cursor:pointer;width:288px}
     .phone{width:288px;height:560px;border-radius:26px;overflow:hidden;box-shadow:0 0 0 6px #16181D,0 14px 30px #0003;transition:transform .18s}
-    .phone>div{transform:scale(.8);transform-origin:0 0}
+    .phone>div{zoom:.8}
     main button:hover .phone,main button:focus-visible .phone{transform:translateY(-6px);box-shadow:0 0 0 6px #1D5FD1,0 18px 34px #0004}
     b{display:block;margin:18px 0 2px;font-size:18px}small{font-size:14px;color:#50545E}
-  </style><header><div><h1>${words.title}</h1><p>${words.hint}</p></div><button id="random" data-style="random">${words.random}</button></header>
-  <main>${styleNames.map((n, i) => `<button data-style="${n}" aria-label="${STYLES[n].names[at]}"><div class="phone">${exampleHtml(n, sample)}</div><b>${i + 1}. ${STYLES[n].names[at]}</b><small>${STYLES[n].moods[at]}</small></button>`).join('')}</main></html>`;
+  </style><header><div><h1>${words.title}</h1><p>${words.hint}</p></div>${looks.length > 1 ? `<button id="random" data-style="random">${words.random}</button>` : ''}</header>
+  ${live ? `<form><label for="wish">${words.wish}</label><input id="wish" maxlength="500" autocomplete="off" placeholder="${designed ? words.change : words.idea}"><button>${words.send}</button></form>` : ''}
+  <main>${looks.map((l, i) => {
+    const s = getStyle(l);
+    return `<button data-style="${lookName(l)}" aria-label="${escape(s.names[at]!)}"><div class="phone">${exampleHtml(l, sample)}</div><b>${i + 1}. ${escape(s.names[at]!)}</b><small>${!designed && typeof l !== 'string' ? `${words.saved} · ` : ''}${escape(s.moods[at]!)}</small></button>`;
+  }).join('')}</main></html>`;
 };
 
 const RUN_WORDS = {
   en: { title: 'Testing', passed: 'passed', failed: 'failed', running: 'Test running. Watch the emulator.', connecting: 'Starting the app …', good: 'Everything works.', bad: (n: number) => `${n} of the tests failed.` },
   'zh-TW': { title: '測試', passed: '通過', failed: '失敗', running: '測試中，請看模擬器。', connecting: '正在啟動 App …', good: '全部通過。', bad: (n: number) => `有 ${n} 項測試失敗。` },
 } as const;
-const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 const runPage = (title: string, flows: Flow[], language: Language) => `<!DOCTYPE html><html lang="${language}"><meta charset="utf-8"><title>${escape(title)}</title><style>
     body{margin:0;background:#F4F4F1;color:#1B1D21;font:16px/1.5 'Segoe UI','Microsoft JhengHei','PingFang TC',system-ui,sans-serif}
@@ -55,16 +71,20 @@ export interface RunWindow {
   finish(failed: number): Promise<void>;
 }
 
+/** The name of a style, or what the user would like instead. */
+export type Choice = { style: string } | { wish: string } | 'random' | undefined;
+
 export class Studio {
   private runs: Browser | undefined;
-  constructor(private readonly dataDir: string, private readonly options: { chromePath?: string; headless?: boolean } = {}) {}
+  readonly own: OwnStyles;
+  constructor(private readonly dataDir: string, private readonly options: { chromePath?: string; headless?: boolean } = {}) { this.own = new OwnStyles(dataDir); }
 
   private async open(headless: boolean, args: string[] = []): Promise<Browser> {
     return chromium.launch({ executablePath: this.options.chromePath ?? process.env.CHROME_PATH ?? await findChrome(), headless: this.options.headless ?? headless, args, ignoreDefaultArgs: headless ? [] : ['--enable-automation'] });
   }
 
   /** Renders the drawings as files in the given order. Names ending in .jpg become JPEG, which suits large backgrounds. */
-  async paint(style: StyleName, list: (Art & { name: string })[]): Promise<Uint8Array[]> {
+  async paint(style: Look, list: (Art & { name: string })[]): Promise<Uint8Array[]> {
     const drawings = list.map((a) => drawArt(style, a)); // Mistakes show up before Chrome starts.
     const browser = await this.open(true);
     try {
@@ -86,22 +106,56 @@ export class Studio {
   }
 
   /** A style other than the last one, so that apps do not all look the same. */
-  async random(): Promise<StyleName> {
+  async random(names: readonly string[]): Promise<string> {
     const last = await fs.readFile(this.lastFile, 'utf8').catch(() => '');
-    const others = styleNames.filter((n) => n !== last);
+    const others = names.length > 1 ? names.filter((n) => n !== last) : names;
     return others[Math.floor(Math.random() * others.length)]!;
   }
 
-  async remember(style: StyleName): Promise<void> {
+  async remember(style: string): Promise<void> {
     await fs.mkdir(this.dataDir, { recursive: true });
     await fs.writeFile(this.lastFile, style);
   }
 
   private get lastFile(): string { return path.join(this.dataDir, 'last-style.txt'); }
 
+  /** Own styles whose heading would be hard to read on their hero picture. */
+  async heroProblems(styles: OwnStyle[]): Promise<string[]> {
+    const browser = await this.open(true);
+    try {
+      const context = await browser.newContext({ offline: true });
+      const page = await context.newPage();
+      const problems: string[] = [];
+      for (const s of styles) {
+        const area = headingArea(s);
+        const svg = `data:image/svg+xml;base64,${Buffer.from(drawArt(s, { kind: 'hero', width: HERO_WIDTH, height: s.heroHeight })).toString('base64')}`;
+        const pixels = await page.evaluate(async ({ svg, area, w, h, ground }) => {
+          const image = new Image();
+          image.src = svg;
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const c = canvas.getContext('2d')!;
+          c.fillStyle = ground;
+          c.fillRect(0, 0, w, h);
+          c.drawImage(image, 0, 0, w, h);
+          return [...c.getImageData(area.x, Math.round(area.y), area.width, Math.round(area.height)).data];
+        }, { svg, area, w: HERO_WIDTH, h: s.heroHeight, ground: s.colours.background });
+        let bad = 0;
+        for (let i = 0; i < pixels.length; i += 4) if (contrast(pixels.slice(i, i + 3) as Rgb, rgb(s.colours.onHero)) < 4.5) bad++;
+        const share = bad / (pixels.length / 4);
+        if (share > 0.05) problems.push(`${s.name}: onHero is hard to read on ${Math.round(share * 100)}% of the hero behind the heading (x ${area.x} to ${area.x + area.width}, y ${Math.round(area.y)} to ${Math.round(area.y + area.height)}); needs contrast 4.5`);
+      }
+      return problems;
+    } finally {
+      await browser.close();
+    }
+  }
+
   /** All previews as one picture. */
-  async picture(sample: Sample, language: Language): Promise<{ file: string; data: Buffer }> {
-    const html = previewPage(sample, language);
+  async picture(looks: Look[], sample: Sample, language: Language): Promise<{ file: string; data: Buffer }> {
+    const html = previewPage(looks, sample, language, false);
     const browser = await this.open(true);
     try {
       const page = await browser.newPage({ viewport: { width: 1180, height: 900 } });
@@ -170,9 +224,10 @@ export class Studio {
     };
   }
 
-  /** Lets the user click a preview. Undefined if the window is closed or the time is up. */
-  async choose(sample: Sample, language: Language, timeout: number): Promise<StyleName | 'random' | undefined> {
-    const html = previewPage(sample, language);
+  /** Lets the user click a preview or describe something else. Undefined if the window is closed or the time is up. */
+  async choose(looks: Look[], sample: Sample, language: Language, timeout: number): Promise<Choice> {
+    const html = previewPage(looks, sample, language, true);
+    const names = new Set(looks.map(lookName));
     const browser = await this.open(false, ['--window-size=1240,960']);
     let timer: NodeJS.Timeout | undefined;
     try {
@@ -182,12 +237,20 @@ export class Studio {
         page.once('close', () => resolve(undefined));
         browser.once('disconnected', () => resolve(undefined));
         (async () => {
-          await page.exposeFunction('chosen', (name: string) => { if (name === 'random' || name in STYLES) resolve(name as StyleName | 'random'); });
+          await page.exposeFunction('chosen', (name: string) => { if (name === 'random') resolve(name); else if (names.has(name)) resolve({ style: name }); });
+          await page.exposeFunction('wished', (wish: string) => { if (wish.trim()) resolve({ wish: wish.trim().slice(0, 500) }); });
           await page.setContent(html, { waitUntil: 'load' });
-          await page.evaluate(() => document.addEventListener('click', (e) => {
-            const name = (e.target as Element).closest<HTMLElement>('[data-style]')?.dataset.style;
-            if (name) (window as unknown as { chosen(name: string): void }).chosen(name);
-          }));
+          await page.evaluate(() => {
+            const answer = window as unknown as { chosen(name: string): void; wished(text: string): void };
+            document.addEventListener('click', (e) => {
+              const name = (e.target as Element).closest<HTMLElement>('[data-style]')?.dataset.style;
+              if (name) answer.chosen(name);
+            });
+            document.querySelector('form')!.addEventListener('submit', (e) => {
+              e.preventDefault();
+              answer.wished(document.querySelector<HTMLInputElement>('#wish')!.value);
+            });
+          });
           await page.bringToFront();
         })().catch(reject);
       });
