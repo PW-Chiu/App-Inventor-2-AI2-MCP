@@ -1,6 +1,6 @@
 <img src="assets/icon.png" width="96" alt="">
 
-# AI2/App Inventor 2 MCP
+# App Inventor 2 (AI2) MCP
 
 用對話的方式，讓 AI 助理幫你做 [MIT App Inventor 2](https://appinventor.mit.edu/) App：它會設計畫面、在你自己的 App Inventor 帳號裡拼積木，再到 Android 模擬器裡測試。[English](README.md)
 
