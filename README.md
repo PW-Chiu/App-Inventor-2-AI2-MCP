@@ -1,6 +1,6 @@
 <img src="assets/icon.png" width="96" alt="">
 
-# App Inventor 2 MCP
+# AI2/App Inventor 2 MCP
 
 Build [MIT App Inventor 2](https://appinventor.mit.edu/) apps by talking to an AI assistant. It designs the screens, puts the blocks together in your own App Inventor account, and tests the app in an Android emulator. [繁體中文說明](README.zh-TW.md)
 
