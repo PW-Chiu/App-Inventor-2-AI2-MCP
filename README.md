@@ -6,9 +6,9 @@ Build [MIT App Inventor 2](https://appinventor.mit.edu/) apps by talking to an A
 
 **Status: early development.** Tested on Windows 11 with Claude Code and LDPlayer 9. Not affiliated with MIT.
 
-https://github.com/user-attachments/assets/a612a378-03e5-4dac-96e2-e72edbf64d0b
+https://github.com/user-attachments/assets/8024512a-89d8-44b1-a6a6-fc8cab5d1131
 
-From opening App Inventor to a finished swipe-to-match dating app, tested in the emulator, in 1:46 with captions in Traditional Chinese. [Download the video in high quality](https://github.com/PW-Chiu/app-inventor-2-mcp/raw/main/docs/demo.mp4). It is cut and sped up, some parts are in a different order, personal details are covered, and the people in the app are fictional.
+From opening App Inventor to a finished swipe-to-match dating app, tested in the emulator, in 1:45 with captions in Traditional Chinese. [Download the video in high quality](https://github.com/PW-Chiu/app-inventor-2-mcp/raw/main/docs/demo.mp4). It is cut and sped up, some parts are in a different order, personal details are covered, and the people in the app are fictional.
 
 ## Features
 

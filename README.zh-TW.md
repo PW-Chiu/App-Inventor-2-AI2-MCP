@@ -6,9 +6,9 @@
 
 **狀態：早期開發中。** 已在 Windows 11、Claude Code 和雷電模擬器 9 上實測。本專案與 MIT 無關。
 
-https://github.com/user-attachments/assets/a612a378-03e5-4dac-96e2-e72edbf64d0b
+https://github.com/user-attachments/assets/8024512a-89d8-44b1-a6a6-fc8cab5d1131
 
-從開啟 App Inventor，到做出一個滑卡交友 App 並在模擬器裡測試，全長 1 分 46 秒。[下載高畫質影片](https://github.com/PW-Chiu/app-inventor-2-mcp/raw/main/docs/demo.mp4)。影片經過剪輯和加速，部分片段調整過順序，個人資訊已遮蔽，App 裡的人物都是虛構的。
+從開啟 App Inventor，到做出一個滑卡交友 App 並在模擬器裡測試，全長 1 分 45 秒。[下載高畫質影片](https://github.com/PW-Chiu/app-inventor-2-mcp/raw/main/docs/demo.mp4)。影片經過剪輯和加速，部分片段調整過順序，個人資訊已遮蔽，App 裡的人物都是虛構的。
 
 ## 功能
 
