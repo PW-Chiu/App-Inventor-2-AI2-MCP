@@ -81,10 +81,16 @@ export function designSteps(before: Json, after: Json, hidden: (type: string) =>
       if (!isHidden) previous = name(c);
     }
   };
-  // Arrangements go in empty and are then filled, so that the user can follow.
+  // Arrangements go in empty and are then filled, so that the user can follow. In large changes,
+  // small arrangements such as the rows of a list go in complete, because each step takes time.
+  const size = (c: Json): number => children(c).reduce((sum, x) => sum + size(x), 1);
+  const added = size(after) - size(before);
+  const group = added > 25 ? Math.max(12, added / 12) : 1;
   const pasteTree = (c: Json, parent?: string, after?: string): DesignStep[] => {
+    const complete = size(c) <= group;
     const { $Components: inner, ...rest } = c;
-    const step: DesignStep = { op: 'paste', name: name(c), type: String(c.$Type), json: JSON.stringify(rest), ...(parent && { parent }), ...(after && { after }) };
+    const step: DesignStep = { op: 'paste', name: name(c), type: String(c.$Type), json: JSON.stringify(complete ? c : rest), ...(parent && { parent }), ...(after && { after }) };
+    if (complete) return [step];
     let previous: string | undefined;
     return [step, ...((inner as Json[] | undefined) ?? []).flatMap((x) => {
       const steps = pasteTree(x, name(c), previous);
@@ -289,8 +295,26 @@ export const readBlocks = (page: Page, form: string): Promise<string> => page.ev
 /** Milliseconds per step: slow enough to follow, but long changes are shown faster. */
 const pace = (steps: number) => Math.max(0, Math.min(600, Math.floor(12_000 / Math.max(1, steps))));
 
+/** Sets whether the designer shows hidden components, and returns how it was before. */
+const showHidden = (page: Page, show: boolean): Promise<boolean> => page.evaluate((wanted) => {
+  const box = [...document.querySelectorAll<HTMLInputElement>('.ode-SimpleFormDesigner > .gwt-CheckBox input')].find((e) => e.getClientRects().length);
+  const before = box?.checked ?? wanted;
+  if (before !== wanted) box!.click();
+  return before;
+}, show);
+
 export async function applyDesign(page: Page, steps: DesignStep[]): Promise<void> {
   await install(page);
+  // While they are not shown, nothing can be inserted after hidden components.
+  const before = await showHidden(page, true);
+  try {
+    await placeComponents(page, steps);
+  } finally {
+    if (!before) await showHidden(page, false);
+  }
+}
+
+async function placeComponents(page: Page, steps: DesignStep[]): Promise<void> {
   for (const step of steps) {
     await page.evaluate(async ([s, ms]) => {
       const w = globalThis as any;

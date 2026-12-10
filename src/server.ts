@@ -12,7 +12,9 @@ import { Devices } from './device.js';
 import { BLOCK_GUIDE } from './guide.js';
 import { Project, backUp, exclusive, exists, listBackups, projectPath, readBackup, replaceFile, writeProject } from './project.js';
 import { serializeXml } from './xml.js';
-import { DESIGN_GUIDE, designHints } from './style.js';
+import { designGuide, designHints } from './style.js';
+import { ART_KINDS, STYLES, iconNames, styleNames } from './styles.js';
+import { LANGUAGES, Studio } from './studio.js';
 
 export const VERSION = '0.1.0';
 
@@ -42,10 +44,10 @@ const blockOperation = z.discriminatedUnion('op', [
 
 const reply = (value: unknown) => ({ content: [{ type: 'text' as const, text: typeof value === 'string' ? value : JSON.stringify(value) }] });
 
-export function createServer(browser = new AppInventorBrowser(), devices = new Devices(), finder = new ExtensionFinder(browser.dataDir)): McpServer {
+export function createServer(browser = new AppInventorBrowser(), devices = new Devices(), finder = new ExtensionFinder(browser.dataDir), studio = new Studio(browser.dataDir)): McpServer {
   const server = new McpServer({ name: 'appinventor-mcp', version: VERSION }, {
     instructions: 'Creates and edits MIT App Inventor 2 projects, either as .aia files or directly in the user\'s account. Typical order: create_project or inspect_project, '
-      + 'design_guide (once, before designing a screen), edit_components, block_guide (once), edit_blocks, validate_project. Apps should look professionally designed without the user having to ask: follow the guide, act on the designHints that edit_components returns, and judge the result in a screenshot. If the built-in components cannot do something, look for an extension with find_extension. Every change keeps the previous state as the only backup, so restore_backup undoes just the last change. '
+      + 'choose_style (for a new app or a redesign; the user picks a look), draw_assets, edit_components, block_guide (once), edit_blocks, validate_project. Apps should look professionally designed without the user having to ask: follow the guide that choose_style returns (design_guide shows it again), act on the designHints that edit_components returns, and judge the result in a screenshot. If the built-in components cannot do something, look for an extension with find_extension. Every change keeps the previous state as the only backup, so restore_backup undoes just the last change. '
       + 'For the account, call connect_app_inventor, then list_projects to find a project or upload_project to add a file, and pass "project:<id>" as the file. '
       + 'Such edits appear in the Chrome window, and the result contains the errors and warnings App Inventor itself reports. '
       + 'Each edit takes several seconds to be saved, so combine operations into few calls. '
@@ -193,10 +195,75 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
     return { added, ...hints.length && { designHints: hints } };
   }));
 
-  server.registerTool('design_guide', {
-    description: 'How to make an app look and feel professionally designed with App Inventor\'s components: colour palettes, text sizes, spacing, buttons, motion. Read this before designing or restyling a screen, also if the user did not ask for a nice design.',
+  const iconName = z.string().describe('Name of a Lucide icon, such as "heart" or "shopping-cart"; a wrong name returns the list');
+  const sample = z.object({
+    symbol: iconName.describe('Icon that stands for the app; it is drawn into the big picture'),
+    heading: z.string().describe('Short heading of the main screen that names its content, not a greeting'),
+    subtitle: z.string(),
+    items: z.array(z.object({ icon: iconName, title: z.string(), detail: z.string() })).min(1).max(3),
+    button: z.string().describe('The main action'),
+    tabs: z.array(z.object({ icon: iconName, text: z.string() })).min(2).max(4),
+  }).describe('What the main screen of this app could show, in the language of the app. The previews are made from it');
+
+  server.registerTool('choose_style', {
+    description: `Let the user choose one of ${styleNames.length} visual styles from previews of their own app, then get the design guide for it. Use this before designing a new app or restyling one, also if the user did not ask for a nice design. `
+      + 'how "window" opens the previews in a window on this computer and waits until the user clicks one, so tell them to look for it. "picture" returns them as a picture, for users who are not at this computer: show it, ask, and then call design_guide with the answer. "random" picks one; use it if the user leaves the choice to you or wants a surprise.',
+    inputSchema: {
+      sample,
+      how: z.enum(['window', 'picture', 'random']).default('window'),
+      language: z.enum(LANGUAGES).default('en').describe('Language the user speaks, for the preview page'),
+    },
     annotations: { readOnlyHint: true },
-  }, () => reply(DESIGN_GUIDE));
+  }, async (a) => {
+    for (const name of [a.sample.symbol, ...a.sample.items.map((x) => x.icon), ...a.sample.tabs.map((x) => x.icon)]) {
+      if (!iconNames().includes(name)) throw new Error(`There is no icon "${name}". Available: ${iconNames().join(', ')}.`);
+    }
+    if (a.how === 'picture') {
+      const { file: saved, data } = await studio.picture(a.sample, a.language);
+      const list = styleNames.map((n, i) => `${i + 1} = ${n} (${STYLES[n].names[LANGUAGES.indexOf(a.language)]})`).join(', ');
+      return { content: [{ type: 'text' as const, text: `Previews saved as ${saved}. Show them to the user and ask for a number: ${list}. Then call design_guide with that style.` }, { type: 'image' as const, mimeType: 'image/jpeg', data: data.toString('base64') }] };
+    }
+    const answer = a.how === 'random' ? 'random' : await studio.choose(a.sample, a.language, 240_000);
+    if (!answer) return reply(`The user did not choose a style: the window was closed or four minutes passed. Ask them which one they want (${styleNames.map((n) => STYLES[n].names[LANGUAGES.indexOf(a.language)]).join(', ')}) or whether to pick one at random.`);
+    const style = answer === 'random' ? await studio.random() : answer;
+    await studio.remember(style);
+    return reply(`${answer === 'random' ? 'Picked at random' : 'The user chose'}: ${style} (${STYLES[style].names[LANGUAGES.indexOf(a.language)]}). Tell the user.\n\n${designGuide(style, a.sample)}`);
+  });
+
+  server.registerTool('design_guide', {
+    description: 'How to make an app look and feel professionally designed with App Inventor\'s components. With a style, it includes the colours, the rules and an example screen of that style. choose_style returns the same, so call this to read it again, to continue an app whose style is known, or to see the list of styles.',
+    inputSchema: { style: z.enum(styleNames).optional() },
+    annotations: { readOnlyHint: true },
+  }, (a) => reply(designGuide(a.style)));
+
+  server.registerTool('draw_assets', {
+    description: 'Draw pictures in the chosen style and add them to the project: the big picture at the top (hero), backgrounds for cards, buttons and text fields, badges, tabs and icons. Draw all that are needed in one call, because adding assets reloads the App Inventor page.',
+    inputSchema: {
+      file,
+      style: z.enum(styleNames),
+      assets: z.array(z.object({
+        name: z.string().regex(/^[\w-]+\.(png|jpg)$/, 'Use letters, digits, - and _, ending in .png or .jpg').describe('File name. Use .png, or .jpg for large pictures without transparent parts'),
+        kind: z.enum(ART_KINDS).describe('hero: scenery behind the heading. symbol: its subject, with an icon. badge: icon for a list row. tab, tab-active: icon for the bottom navigation. icon: plain icon. svg: your own drawing'),
+        width: z.number().int().min(8).max(1000).describe('Same unit as Width in App Inventor. The file has three times as many pixels'),
+        height: z.number().int().min(8).max(1000),
+        part: z.enum(['left', 'middle', 'right']).optional().describe('Slice of a card or field, see the design guide'),
+        icon: iconName.optional(),
+        tone: z.number().int().min(0).max(2).optional().describe('Which accent colour a badge has'),
+        color: z.string().regex(/^#[0-9a-f]{6}$/i).optional().describe('Colour of a plain icon'),
+        svg: z.string().max(100_000).optional().describe('Complete <svg> element with xmlns and viewBox, for the kind svg. No scripts or external files'),
+      })).min(1).max(60),
+      confirm,
+    },
+  }, (a) => edit(a.file, async (p) => {
+    const names = a.assets.map((x) => x.name);
+    const twice = names.find((n, i) => names.indexOf(n) !== i);
+    if (twice) throw new Error(`"${twice}" occurs twice.`);
+    const existing = names.filter((n) => p.asset(n));
+    const files = await studio.paint(a.style, a.assets);
+    if (existing.length) await requireConsent(`These assets already exist and would be replaced: ${existing.join(', ')}.`, a.confirm);
+    files.forEach((data, i) => p.setAsset(names[i]!, data));
+    return { added: names.map((name, i) => ({ name, bytes: files[i]!.length })) };
+  }));
 
   server.registerTool('describe_component', {
     description: `List component types, or show the properties, events and methods of some. Based on App Inventor ${RELEASE}.`,

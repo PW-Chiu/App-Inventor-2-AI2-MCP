@@ -39,7 +39,7 @@ export class SignInRequired extends Error {
   }
 }
 
-async function findChrome(): Promise<string> {
+export async function findChrome(): Promise<string> {
   const env = process.env;
   const candidates = process.platform === 'win32'
     ? [env.ProgramFiles, env['ProgramFiles(x86)'], env.LOCALAPPDATA].filter((d) => d !== undefined).map((d) => path.join(d, 'Google/Chrome/Application/chrome.exe'))

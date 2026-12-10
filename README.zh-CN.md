@@ -8,7 +8,7 @@
 
 - **创建和修改应用**：Screen、组件、积木和素材都可以，直接改账号里的项目或 `.aia` 文件。
 - **看得到过程**：组件和积木会在 App Inventor 窗口里逐个出现，大多不需要刷新页面。
-- **画面更好看**：内置设计指南，并自动检查配色、字级、留白和按钮。
+- **有设计感，没有 AI 味**：六种视觉风格，先用你自己的应用做预览图让你选，再自动画出配套的图片和图标，并检查配色、留白和按钮。
 - **在模拟器里测试**：自动连接 MIT AI2 Companion，然后读取画面、点按、输入和滑动。
 - **寻找扩展**：搜索 MIT 官方清单和 App Inventor 社区里的免费扩展。
 - **构建安装包**：APK 和 AAB。
@@ -111,7 +111,7 @@ npm install
 | 类别 | 工具 |
 |---|---|
 | 项目 | `create_project` `inspect_project` `validate_project` `add_screen` `delete_screen` |
-| 界面 | `design_guide` `edit_components` `describe_component` |
+| 界面 | `choose_style` `design_guide` `draw_assets` `edit_components` `describe_component` |
 | 积木 | `block_guide` `describe_blocks` `read_blocks` `edit_blocks` |
 | 素材 | `add_asset` `delete_asset` |
 | 扩展 | `find_extension` `read_extension` `add_extension` |
@@ -131,7 +131,17 @@ npm install
 
 ## 设计
 
-AI 助手设计画面之前会先读 `design_guide`：五套文字清晰的配色、字级、留白、按钮、列表、空白状态和动画的做法，全部针对 App Inventor 组件能做到的范围整理。每次修改画面后，`edit_components` 还会自动指出看不清的文字、太小的按钮、默认的灰色按钮、过多的字级和贴边的内容。应用里的中文默认使用繁体，想要简体时说一声即可。你自己的要求永远优先。
+做新应用时会打开一个窗口，用六种风格预览你自己的应用。点一个喜欢的，或按“随机选一个”；随机时不会连续两次选到同一种。你也可以直接说出风格名称，或描述自己想要的样子。
+
+![六种风格](docs/styles.zh-CN.jpg)
+
+- App Inventor 的组件只是平面色块。`draw_assets` 会画出配套的背景、卡片、按钮和图标，以图片放进项目。不会上传到其他服务，完全免费。
+- AI 助手遵循一份专门避开“AI 味”的设计指南：不用紫色渐变，不拿表情符号当图标，不写空话，每个画面只留一个让人记住的重点。
+- 每次修改画面后，`edit_components` 会指出看不清的文字、当装饰用的表情符号、太小的按钮、默认的灰色按钮、过多的字级和贴边的内容。
+- 这些风格是为直向使用的手机设计的。
+- 应用里的中文默认使用繁体，想要简体时说一声即可。你自己的要求永远优先。
+
+设计思路参考了 Damir Sokolovsky 的 [unslop](https://github.com/heydamir/unslop)、[unslop-anything](https://github.com/erkamyaman/unslop-anything)、[frontend-design](https://github.com/Ilm-Alan/frontend-design) 和 [Anthropic 的同名 skill](https://github.com/anthropics/skills)。图标来自 [Lucide](https://lucide.dev)。
 
 ## 扩展
 
@@ -201,6 +211,7 @@ npm test
 ```
 node scripts/generate-blocks.mjs <源码目录>
 node scripts/generate-components.mjs <源码目录> <版本>
+node scripts/generate-icons.mjs <解压后的 lucide-static 包>
 ```
 
 采用 MIT 许可证。第三方内容见 [NOTICE](NOTICE)。

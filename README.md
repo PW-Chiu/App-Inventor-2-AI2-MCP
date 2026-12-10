@@ -8,7 +8,7 @@ Build [MIT App Inventor 2](https://appinventor.mit.edu/) apps by talking to an A
 
 - **Create and edit apps**: screens, components, blocks and assets, in your App Inventor account or in `.aia` files.
 - **Watch it work**: components and blocks appear one by one in the App Inventor window, mostly without reloading the page.
-- **Better-looking apps**: a built-in design guide and automatic checks for colours, text sizes, spacing and buttons.
+- **Designed, not generated**: six visual styles to choose from with previews of your own app, pictures and icons drawn to match, and automatic checks for colours, spacing and buttons.
 - **Test in an emulator**: connects MIT AI2 Companion by itself, then reads the screen, taps, types and swipes.
 - **Find extensions**: searches MIT's list and the App Inventor community for free extensions.
 - **Build**: APK and AAB files.
@@ -111,7 +111,7 @@ npm install
 | Area | Tools |
 |---|---|
 | Projects | `create_project` `inspect_project` `validate_project` `add_screen` `delete_screen` |
-| Design | `design_guide` `edit_components` `describe_component` |
+| Design | `choose_style` `design_guide` `draw_assets` `edit_components` `describe_component` |
 | Blocks | `block_guide` `describe_blocks` `read_blocks` `edit_blocks` |
 | Assets | `add_asset` `delete_asset` |
 | Extensions | `find_extension` `read_extension` `add_extension` |
@@ -131,7 +131,17 @@ Component names, members, variables and socket types are checked before anything
 
 ## Design
 
-Apps should not look homemade. Before it designs a screen, the assistant reads `design_guide`: five colour palettes with readable text, text sizes, spacing, buttons, lists, empty states and motion, all adapted to what App Inventor's components can do. After every change to a screen, `edit_components` also points out texts that are hard to read, buttons that are too small, default grey buttons, too many font sizes and content that touches the edge. Chinese texts in apps are written in Traditional Chinese unless you ask for Simplified. Your own wishes always come first.
+For a new app, a window opens with previews of your own app in six styles. Click one, or let chance decide; the same style is never picked twice in a row. You can also just name a style, or describe your own.
+
+![The six styles](docs/styles.jpg)
+
+- App Inventor's components are flat boxes. `draw_assets` draws matching backgrounds, cards, buttons and icons, and puts them into the project as pictures. Nothing is uploaded to other services, and it costs nothing.
+- The assistant follows a design guide against the typical look of generated apps: no violet gradients, no emoji as icons, no filler texts, one memorable thing per screen.
+- After every change to a screen, `edit_components` points out texts that are hard to read, emoji used as decoration, buttons that are too small, default grey buttons, too many font sizes and content that touches the edge.
+- The styles are made for phones held upright.
+- Chinese texts in apps are written in Traditional Chinese unless you ask for Simplified. Your own wishes always come first.
+
+The ideas were inspired by [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky, [unslop-anything](https://github.com/erkamyaman/unslop-anything), [frontend-design](https://github.com/Ilm-Alan/frontend-design) and [Anthropic's skill of the same name](https://github.com/anthropics/skills). The icons are from [Lucide](https://lucide.dev).
 
 ## Extensions
 
@@ -201,6 +211,7 @@ To update the data, check out a release of `mit-cml/appinventor-sources` and run
 ```
 node scripts/generate-blocks.mjs <checkout>
 node scripts/generate-components.mjs <checkout> <release>
+node scripts/generate-icons.mjs <unpacked lucide-static package>
 ```
 
 MIT licensed. See [NOTICE](NOTICE) for third-party material.
