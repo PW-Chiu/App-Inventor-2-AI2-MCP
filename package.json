@@ -5,10 +5,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/PW-Chiu/AI2-App-Inventor-2-MCP.git"
+    "url": "git+https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP.git"
   },
-  "homepage": "https://github.com/PW-Chiu/AI2-App-Inventor-2-MCP#readme",
-  "bugs": "https://github.com/PW-Chiu/AI2-App-Inventor-2-MCP/issues",
+  "homepage": "https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP#readme",
+  "bugs": "https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP/issues",
   "type": "module",
   "bin": {
     "appinventor-mcp": "dist/index.js"

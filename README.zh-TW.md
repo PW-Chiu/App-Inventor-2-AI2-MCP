@@ -8,7 +8,7 @@
 
 https://github.com/user-attachments/assets/ca58343b-ba40-4c02-9639-e0c3bdf9059b
 
-說一句話，做出一個隨堂測驗 App：先選設計風格，看著元件和積木逐一出現，再實際作答四種題型，答錯的題目會存進 Google 試算表。接著加上倒數計時、自動測試，並產生 PDF 說明文件。全長 2 分 39 秒。[下載高畫質影片](https://github.com/PW-Chiu/AI2-App-Inventor-2-MCP/raw/main/docs/demo.mp4)。影片經過剪輯和加速，部分片段調整過順序，個人資訊已遮蔽。
+說一句話，做出一個隨堂測驗 App：先選設計風格，看著元件和積木逐一出現，再實際作答四種題型，答錯的題目會存進 Google 試算表。接著加上倒數計時、自動測試，並產生 PDF 說明文件。全長 2 分 39 秒。[下載高畫質影片](https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP/raw/main/docs/demo.mp4)。影片經過剪輯和加速，部分片段調整過順序，個人資訊已遮蔽。
 
 ## 功能
 
@@ -64,7 +64,7 @@ https://github.com/user-attachments/assets/ca58343b-ba40-4c02-9639-e0c3bdf9059b
 
 ### Claude 桌面版：用安裝檔（最簡單）
 
-1. 下載 [app-inventor-2-mcp.mcpb](https://github.com/PW-Chiu/AI2-App-Inventor-2-MCP/releases/latest/download/app-inventor-2-mcp.mcpb)。
+1. 下載 [app-inventor-2-mcp.mcpb](https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP/releases/latest/download/app-inventor-2-mcp.mcpb)。
 2. 在 Claude 開啟「設定」，把左邊的選單捲到最下面，在「桌面應用程式」附近點「擴充功能」（Extensions）。
 3. 把下載的檔案拖進那一頁，再按「安裝」。不要拖進對話框，那樣只會把檔案傳給 Claude 看。在 Windows 上雙擊檔案不一定有效。
 
@@ -77,8 +77,8 @@ https://github.com/user-attachments/assets/ca58343b-ba40-4c02-9639-e0c3bdf9059b
 在你想存放的資料夾裡開啟終端機（Windows 用 PowerShell），依序執行：
 
 ```
-git clone https://github.com/PW-Chiu/AI2-App-Inventor-2-MCP.git
-cd AI2-App-Inventor-2-MCP
+git clone https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP.git
+cd App-Inventor-2-AI2-MCP
 npm install
 ```
 
@@ -98,7 +98,7 @@ npm install
      "mcpServers": {
        "appinventor": {
          "command": "node",
-         "args": ["C:/路徑/AI2-App-Inventor-2-MCP/dist/index.js"]
+         "args": ["C:/路徑/App-Inventor-2-AI2-MCP/dist/index.js"]
        }
      }
    }
@@ -112,7 +112,7 @@ npm install
      "mcpServers": {
        "appinventor": {
          "command": "node",
-         "args": ["C:/路徑/AI2-App-Inventor-2-MCP/dist/index.js"]
+         "args": ["C:/路徑/App-Inventor-2-AI2-MCP/dist/index.js"]
        }
      }
    }
@@ -127,7 +127,7 @@ npm install
 它不會讀取桌面版的設定檔，需要另外加一次：
 
 ```
-claude mcp add --scope user appinventor -- node C:/路徑/AI2-App-Inventor-2-MCP/dist/index.js
+claude mcp add --scope user appinventor -- node C:/路徑/App-Inventor-2-AI2-MCP/dist/index.js
 ```
 
 #### Codex（尚未實測）
@@ -137,7 +137,7 @@ claude mcp add --scope user appinventor -- node C:/路徑/AI2-App-Inventor-2-MCP
 ```toml
 [mcp_servers.appinventor]
 command = "node"
-args = ["C:/路徑/AI2-App-Inventor-2-MCP/dist/index.js"]
+args = ["C:/路徑/App-Inventor-2-AI2-MCP/dist/index.js"]
 startup_timeout_sec = 30
 tool_timeout_sec = 900
 ```
@@ -171,7 +171,7 @@ tool_timeout_sec = 900
 
 ```
 請照 README 的步驟幫我安裝這個 MCP，並設定成在任何資料夾都能使用：
-https://github.com/PW-Chiu/AI2-App-Inventor-2-MCP
+https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP
 如果缺少 Node.js、Git 或 Chrome，請先告訴我。
 ```
 

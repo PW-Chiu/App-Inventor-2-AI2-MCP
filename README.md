@@ -8,7 +8,7 @@ Build [MIT App Inventor 2](https://appinventor.mit.edu/) apps by talking to an A
 
 https://github.com/user-attachments/assets/ca58343b-ba40-4c02-9639-e0c3bdf9059b
 
-One sentence becomes a quiz app: choose a style, watch the components and blocks appear, take a quiz with four kinds of questions, and find the wrong answers in a Google spreadsheet. Then it gets a countdown, automatic tests and a PDF document. 2:39, with captions in Traditional Chinese. [Download the video in high quality](https://github.com/PW-Chiu/AI2-App-Inventor-2-MCP/raw/main/docs/demo.mp4). It is cut and sped up, some parts are in a different order, and personal details are covered.
+One sentence becomes a quiz app: choose a style, watch the components and blocks appear, take a quiz with four kinds of questions, and find the wrong answers in a Google spreadsheet. Then it gets a countdown, automatic tests and a PDF document. 2:39, with captions in Traditional Chinese. [Download the video in high quality](https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP/raw/main/docs/demo.mp4). It is cut and sped up, some parts are in a different order, and personal details are covered.
 
 ## Features
 
@@ -64,7 +64,7 @@ You do this once. Afterwards you can use it in any conversation, without opening
 
 ### Claude desktop app: installation file (easiest)
 
-1. Download [app-inventor-2-mcp.mcpb](https://github.com/PW-Chiu/AI2-App-Inventor-2-MCP/releases/latest/download/app-inventor-2-mcp.mcpb).
+1. Download [app-inventor-2-mcp.mcpb](https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP/releases/latest/download/app-inventor-2-mcp.mcpb).
 2. Open Settings in Claude, scroll the menu on the left to the bottom and click Extensions, near "Desktop app".
 3. Drag the file onto that page and click Install. Do not drag it into a conversation: that only shows the file to Claude. On Windows, double-clicking the file may not work.
 
@@ -77,8 +77,8 @@ For other clients, or to change the code yourself, follow steps 2 and 3.
 Open a terminal (on Windows: PowerShell) in the folder where you want to keep it, and run these commands one after another:
 
 ```
-git clone https://github.com/PW-Chiu/AI2-App-Inventor-2-MCP.git
-cd AI2-App-Inventor-2-MCP
+git clone https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP.git
+cd App-Inventor-2-AI2-MCP
 npm install
 ```
 
@@ -98,7 +98,7 @@ In all examples, replace `C:/path/to` with the place of your folder, and keep th
      "mcpServers": {
        "appinventor": {
          "command": "node",
-         "args": ["C:/path/to/AI2-App-Inventor-2-MCP/dist/index.js"]
+         "args": ["C:/path/to/App-Inventor-2-AI2-MCP/dist/index.js"]
        }
      }
    }
@@ -112,7 +112,7 @@ In all examples, replace `C:/path/to` with the place of your folder, and keep th
      "mcpServers": {
        "appinventor": {
          "command": "node",
-         "args": ["C:/path/to/AI2-App-Inventor-2-MCP/dist/index.js"]
+         "args": ["C:/path/to/App-Inventor-2-AI2-MCP/dist/index.js"]
        }
      }
    }
@@ -127,7 +127,7 @@ No Developer page in the settings? Make sure that you are in the desktop app and
 It does not read the file of the desktop app, so add the server there too:
 
 ```
-claude mcp add --scope user appinventor -- node C:/path/to/AI2-App-Inventor-2-MCP/dist/index.js
+claude mcp add --scope user appinventor -- node C:/path/to/App-Inventor-2-AI2-MCP/dist/index.js
 ```
 
 #### Codex (not tested yet)
@@ -137,7 +137,7 @@ Add this to `~/.codex/config.toml`. The longer time limit matters, because build
 ```toml
 [mcp_servers.appinventor]
 command = "node"
-args = ["C:/path/to/AI2-App-Inventor-2-MCP/dist/index.js"]
+args = ["C:/path/to/App-Inventor-2-AI2-MCP/dist/index.js"]
 startup_timeout_sec = 30
 tool_timeout_sec = 900
 ```
@@ -171,7 +171,7 @@ Claude Code on your computer can do steps 2 and 3 for you. Paste this:
 
 ```
 Install this MCP server by following its README, and add it so that I can use it in every folder:
-https://github.com/PW-Chiu/AI2-App-Inventor-2-MCP
+https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP
 Tell me first if Node.js, Git or Chrome is missing.
 ```
 
