@@ -13,7 +13,7 @@ export type Adb = (args: string[], timeout?: number) => Promise<Buffer>;
 export interface ScreenItem { text?: string; type: string; x: number; y: number; clickable?: true; checked?: true; focused?: true; disabled?: true }
 export interface Screen { package: string; inFront: boolean; items: ScreenItem[]; note?: string; crash?: string }
 export type Action =
-  | { op: 'tap'; text?: string | undefined; x?: number | undefined; y?: number | undefined }
+  | { op: 'tap'; text?: string | undefined; nth?: number | undefined; x?: number | undefined; y?: number | undefined }
   | { op: 'type'; text: string }
   | { op: 'clear' }
   | { op: 'key'; key: 'back' | 'enter' }
@@ -197,12 +197,12 @@ export class Devices {
     await sleep(this.pause * 2);
   }
 
-  /** Chooses a device that has the AI Companion. */
-  async companionDevice(wanted?: string): Promise<string> {
+  /** Chooses a device that has the AI Companion. Its window comes to the front unless `visible` is false. */
+  async companionDevice(wanted?: string, visible = true): Promise<string> {
     const survey = await this.discover();
     const device = await this.pick(wanted);
     if (!(await this.packages(device)).has(COMPANION)) throw new Error('The app "MIT AI2 Companion" is not installed in the emulator. Ask the user to install it there, from the Play Store or as described on the App Inventor website. Only if they prefer it, use build_project and run_app instead.');
-    await this.show(device, survey);
+    if (visible) await this.show(device, survey);
     return device;
   }
 
@@ -312,20 +312,24 @@ export class Devices {
   /** Performs actions in order and returns the resulting screen. */
   async act(actions: Action[], wanted = this.last): Promise<Screen> {
     const device = await this.pick(wanted);
-    const app = this.app(device);
     for (const [i, a] of actions.entries()) {
       try {
-        if (a.op === 'wait') { await sleep(a.seconds * 1000); continue; }
-        const front = await this.front(device);
-        if (front !== app && !HELPERS.test(front)) throw new Error('The app is not in front, it may have closed or crashed.');
-        if (a.op === 'type') await this.type(device, a.text);
-        else await this.shell(device, await this.command(device, a));
-        await sleep(this.pause);
+        await this.perform(a, device);
       } catch (e) {
         throw new Error(`actions[${i}] (${a.op}): ${(e as Error).message}${i ? ' The actions before it were performed.' : ''}`);
       }
     }
     return this.screen(device);
+  }
+
+  async perform(a: Action, device: string): Promise<void> {
+    const app = this.app(device);
+    if (a.op === 'wait') { await sleep(a.seconds * 1000); return; }
+    const front = await this.front(device);
+    if (front !== app && !HELPERS.test(front)) throw new Error('The app is not in front, it may have closed or crashed.');
+    if (a.op === 'type') await this.type(device, a.text);
+    else await this.shell(device, await this.command(device, a));
+    await sleep(this.pause);
   }
 
   private async type(device: string, text: string): Promise<void> {
@@ -350,7 +354,11 @@ export class Devices {
         const hits = items.filter((t) => t.text === a.text);
         if (!hits.length) throw new Error(`"${a.text}" is not on the screen. Visible: ${items.flatMap((t) => t.text ?? []).join(', ') || 'no text'}.`);
         const best = hits.filter((t) => t.clickable).length === 1 ? hits.filter((t) => t.clickable) : hits;
-        if (best.length > 1) throw new Error(`"${a.text}" is on the screen ${best.length} times. Use x and y: ${best.map((t) => `(${t.x}, ${t.y})`).join(', ')}.`);
+        if (a.nth !== undefined) {
+          if (!best[a.nth - 1]) throw new Error(`"${a.text}" is on the screen only ${best.length} time(s).`);
+          return `input tap ${best[a.nth - 1]!.x} ${best[a.nth - 1]!.y}`;
+        }
+        if (best.length > 1) throw new Error(`"${a.text}" is on the screen ${best.length} times. Use nth, or x and y: ${best.map((t) => `(${t.x}, ${t.y})`).join(', ')}.`);
         return `input tap ${best[0]!.x} ${best[0]!.y}`;
       }
       case 'clear': return `input keyevent KEYCODE_MOVE_END ${'KEYCODE_DEL '.repeat(100)}`;

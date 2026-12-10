@@ -325,6 +325,54 @@ export class AppInventorBrowser {
     });
   }
 
+  /** Pictures of top-level blocks as SVG data addresses, drawn by App Inventor itself. */
+  blockPictures(id: string, screen: string, ids: string[]): Promise<Map<string, string>> {
+    return this.withPage(async (page) => {
+      const project = await this.project(page, id);
+      await this.settled(page);
+      const saved = Project.parse(await this.download(page, project));
+      await this.show(page, project, saved.screens());
+      await this.showScreen(page, id, screen);
+      await live.showView(page, 'blocks');
+      const pictures = await page.evaluate(async (wanted) => {
+        const g = globalThis as any;
+        const workspace = g.Blockly.common.getMainWorkspace();
+        const scale = workspace.scale;
+        workspace.setScale(1);
+        g.Blockly.common.getSelected?.()?.unselect();
+        const result: [string, string][] = [];
+        for (const id of wanted) {
+          const block = workspace.getBlockById(id);
+          if (!block) throw new Error(`The editor has no block "${id}".`);
+          result.push([id, await new Promise<string>((resolve) => g.svgAsDataUri(block.getSvgRoot(), workspace.getMetrics(), {}, resolve))]);
+        }
+        workspace.setScale(scale);
+        return result;
+      }, ids);
+      return new Map(pictures);
+    });
+  }
+
+  /**
+   * Starts the connected app again from Screen1, which is much faster than a new connection. Returns false
+   * if that is not possible, for example because the app is on another screen.
+   */
+  restartInCompanion(id: string): Promise<boolean> {
+    return this.withPage(async (page) => {
+      await this.project(page, id);
+      const sent = await page.evaluate((wanted) => {
+        const g = globalThis as any;
+        const form = g.ReplState?.state === 2 && g.ReplState.phoneState?.formJson;
+        if (!form || JSON.parse(form).Properties?.$Name !== 'Screen1' || !new RegExp(`#${wanted}(\\D|$)`).test(location.hash)) return false;
+        g.Blockly.ReplMgr.pollYail(g.Blockly.common.getMainWorkspace(), true);
+        return true;
+      }, id);
+      if (!sent) return false;
+      await page.waitForTimeout(1000);
+      return page.waitForFunction(() => { const r = (globalThis as any).ReplState; return r.state === 2 && !r.phoneState.phoneQueue?.length && !r.phoneState.ioRunning; }, undefined, { timeout: 20_000, polling: 200 }).then(() => true, () => false);
+    });
+  }
+
   /** Ends a connection, or an attempt at one, in the way the page itself does. */
   private async disconnectCompanion(page: Page): Promise<void> {
     await page.evaluate(() => {

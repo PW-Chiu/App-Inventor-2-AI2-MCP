@@ -1,3 +1,5 @@
+<img src="assets/icon.png" width="96" alt="">
+
 # App Inventor 2 MCP
 
 用對話的方式，讓 AI 助理幫你做 [MIT App Inventor 2](https://appinventor.mit.edu/) App：它會設計畫面、在你自己的 App Inventor 帳號裡拼積木，再到 Android 模擬器裡測試。[English](README.md)
@@ -11,6 +13,8 @@
 - **有設計感，沒有 AI 味**：六種視覺風格，先用你自己的 App 做預覽圖讓你選，再自動畫出配套的圖片和圖示，並檢查配色、留白和按鈕。
 - **在模擬器裡測試**：自動連線 MIT AI2 Companion，然後讀取畫面、點按、輸入和滑動。
 - **也能用自己的手機測試**：沒有模擬器時，會顯示 AI Companion 的 QR code 讓你掃描。
+- **自動重複測試**：把 App 的測試存起來，修改後全部重跑一次。平常在背景安靜測試，想看時也可以秀出來。
+- **產生說明文件**：做成 PDF 或網頁，包含截圖、積木圖和說明，適合交作業或教學。
 - **尋找擴充套件**：搜尋 MIT 官方清單和 App Inventor 社群裡的免費擴充套件。
 - **產生安裝檔**：APK 和 AAB。
 - **可以復原**：每次修改前自動備份，刪除或覆蓋前會先詢問。
@@ -189,6 +193,8 @@ npm install
 | 擴充套件 | `find_extension` `read_extension` `add_extension` |
 | 網站 | `connect_app_inventor` `list_projects` `open_project` `upload_project` `download_project` `build_project` |
 | 模擬器 | `list_devices` `run_app` `connect_companion` `app_screen` `app_action` |
+| 測試 | `save_tests` `list_tests` `run_tests` |
+| 文件 | `write_document` |
 | 備份 | `list_backups` `restore_backup` |
 
 積木用簡潔的 JSON 表示，例如：
@@ -257,6 +263,23 @@ AI 用戶端會在你的電腦上啟動這個伺服器程式，不需要任何�
 - 在雷電模擬器中可以輸入中文等任何語言；其他模擬器只能輸入英文字母、數字和常用符號。
 - 輸入框有焦點時，讀取畫面可能會把焦點移到別處。
 - 找不到 `adb` 時設定 `ADB_PATH`。預設拒絕操作真實手機，除非設定 `APPINVENTOR_ALLOW_PHONE=1`。
+
+## 自動測試
+
+> 幫我測試整個 App。
+
+AI 助理會替每個功能寫一項測試，例如「新增待辦」，並存到 `~/.appinventor-mcp/tests`。之後只要說「再測一次」就可以。測試失敗時，會告訴你是哪一步，以及當時畫面上有什麼。
+
+- 平常會安靜測試，不會有視窗跳到前面。模擬器必須開著。
+- 說你想看測試過程，模擬器就會移到最前面，小視窗會標出目前做到哪一步，速度也會放慢。
+- 每項測試都從 `Screen1` 開始。App 已經儲存的資料會保留，所以測試應該刪掉自己新增的內容。
+- 自動測試需要模擬器；用手機時請自己操作。
+
+## 說明文件
+
+> 幫這個 App 寫一份說明文件。
+
+`write_document` 會在模擬器裡截圖，並由 App Inventor 畫出積木圖。說明文字由 AI 助理撰寫，交出去之前請自己讀過一遍。沒有指定位置時，PDF 會存到「下載」資料夾。
 
 ## 安全
 

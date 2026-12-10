@@ -53,7 +53,7 @@ describe('real App Inventor projects', () => {
 });
 
 describe('notation', () => {
-  const components = new Map([['Screen1', 'Form'], ['Button1', 'Button'], ['Label1', 'Label'], ['DB', 'TinyDB'], ['Clock1', 'Clock'], ['Canvas1', 'Canvas']]);
+  const components = new Map([['Screen1', 'Form'], ['Button1', 'Button'], ['Label1', 'Label'], ['DB', 'TinyDB'], ['Clock1', 'Clock'], ['Canvas1', 'Canvas'], ['Ball1', 'Ball'], ['File1', 'File'], ['Picker1', 'FilePicker']]);
   const env = () => ({ ...environment(parseWorkspace(''), components, new Catalog()), globals: new Set(['tasks']) });
   const encode = (...nodes: Json[]) => encodeBlocks(nodes, env());
   const inClick = (...statements: Json[]): Json => ({ event: 'Button1.Click', do: statements });
@@ -70,7 +70,7 @@ describe('notation', () => {
     const inputs = Object.fromEntries(Object.entries(info.inputs).map(([n, c]) => [n, c === 'statements' ? [{ block: 'controls_break' }] : { var: 'global tasks' }]));
     const node: Json = { block: type, ...(Object.keys(fields).length && { fields }), ...(Object.keys(inputs).length && { inputs }),
       ...(info.repeat && { items: [{ var: 'global tasks' }, null, { var: 'global tasks' }] }) };
-    if (/^(global_|lexical_|local_|controls_if$|procedures_(def|call)(no)?return$)/.test(type)) {
+    if (/^(global_|lexical_|helpers_dropdown$|local_|controls_if$|procedures_(def|call)(no)?return$)/.test(type)) {
       expect(() => encode(node)).toThrow(/write .* as/);
     } else if (type === 'controls_do_then_return') {
       expect(roundTrip(node)).toEqual({ do: inputs.STM, return: inputs.VALUE });
@@ -88,8 +88,15 @@ describe('notation', () => {
     ['procedures', { procedure: 'f', params: ['n'], returns: { do: [{ setVar: 'n', to: 1 }], return: { callProcedure: 'f', args: [{ var: 'n' }] } } }],
     ['anonymous procedures', inClick({ block: 'controls_eval_but_ignore', inputs: { VALUE: { block: 'procedures_defanonreturn', params: ['q'], inputs: { RETURN: { var: 'q' } } } } })],
     ['renamed event parameters', { event: 'Canvas1.TouchDown', params: ['left'], do: [{ set: 'Label1.Text', to: { var: 'left' } }, { set: 'Label1.Text', to: { var: 'y' } }] }],
+    ['dropdowns', inClick({ set: 'Button1.Enabled', to: { call: 'File1.CopyFile', args: [{ option: 'FileScope.App' }, 'a', { option: 'FileScope.Shared' }, 'b'] } }, { call: 'Ball1.Bounce', args: [{ option: 'Direction.North' }] })],
     ['comments', inClick({ set: 'Label1.Text', to: 'x', comment: 'why' })],
   ])('round-trips %s', (_name, node) => expect(roundTrip(node)).toEqual(node));
+
+  it('turns the name of a choice into a dropdown block', () => {
+    expect(roundTrip(inClick({ set: 'Picker1.Action', to: 'PickDirectory' }, { set: 'Screen1.AlignHorizontal', to: 'Center' }, { set: 'Screen1.AlignHorizontal', to: '3' })))
+      .toEqual(inClick({ set: 'Picker1.Action', to: { option: 'FileAction.PickDirectory' } }, { set: 'Screen1.AlignHorizontal', to: { option: 'HorizontalAlignment.Center' } }, { set: 'Screen1.AlignHorizontal', to: '3' }));
+    expect(serializeWorkspace(encode(inClick({ set: 'Screen1.AlignVertical', to: 'Bottom' }))[0]!)).toMatch(/type="helpers_dropdown".*<mutation[^>]* key="VerticalAlignment">.*<field name="OPTION">Bottom</s);
+  });
 
   it('marks event parameters the way AI2 does', () => {
     const xml = serializeWorkspace(encode({ event: 'Canvas1.TouchDown', do: [{ set: 'Label1.Text', to: { var: 'x' } }] })[0]!);
@@ -108,6 +115,10 @@ describe('notation', () => {
     ['statement as value', inClick({ set: 'Label1.Text', to: { call: 'DB.ClearAll' } }), /value is needed/],
     ['value as statement', inClick({ get: 'Label1.Text' }), /statement is needed/],
     ['bad dropdown', inClick({ if: { block: 'math_compare', fields: { OP: '>' }, inputs: {} }, then: [] }), /must be one of EQ/],
+    ['unknown choice', inClick({ set: 'Picker1.Action', to: 'Donut' }), /choices: PickExistingFile, /],
+    ['a number for a dropdown', inClick({ set: 'Picker1.Action', to: 4 }), /one of PickExistingFile/],
+    ['unknown dropdown', inClick({ set: 'Picker1.Action', to: { option: 'File.X' } }), /no dropdown "File".*FileAction/],
+    ['choice of another dropdown', inClick({ set: 'Picker1.Action', to: { option: 'FileScope.App' } }), /accepts FileActionEnum/],
     ['misspelled key', inClick({ if: true, than: [] }), /unexpected key "than"/],
     ['XML entities', { xml: '<!DOCTYPE a [<!ENTITY b "c">]><block type="text"/>' }, /not allowed/],
   ])('rejects %s', (_name, node, message) => expect(() => encode(node)).toThrow(message));

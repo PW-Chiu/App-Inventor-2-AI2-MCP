@@ -1,14 +1,17 @@
+import { readFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { AppInventorBrowser } from './browser.js';
-import { BLOCKS, BLOCKS_VERSION, Catalog, RELEASE, suggest } from './catalog.js';
+import { BLOCKS, BLOCKS_VERSION, Catalog, OPTIONS, RELEASE, dropdown, suggest, type Param } from './catalog.js';
 import { blocksUsing, decodeBlocks, encodeBlocks, insertBlocks, languageVersion, renameInBlocks, topBlocks, uniqueIds, type Json } from './blocks.js';
 import { addComponent, checkComponentName, describeTree, findComponent, moveComponent, removeComponent, setProperties, walkComponents } from './design.js';
 import { ExtensionFinder } from './extensions.js';
 import { Devices, NoEmulator } from './device.js';
+import { FlowStore, describeStep, runFlow, type FlowResult } from './flows.js';
+import { manualHtml } from './manual.js';
 import { BLOCK_GUIDE } from './guide.js';
 import { Project, backUp, exclusive, exists, listBackups, projectPath, readBackup, replaceFile, writeProject } from './project.js';
 import { serializeXml } from './xml.js';
@@ -16,7 +19,16 @@ import { designGuide, designHints } from './style.js';
 import { ART_KINDS, STYLES, iconNames, styleNames } from './styles.js';
 import { LANGUAGES, Studio } from './studio.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
+
+/** For clients that show a picture for each server. */
+const icon = (() => {
+  try {
+    return [{ src: `data:image/png;base64,${readFileSync(new URL('../assets/icon.png', import.meta.url)).toString('base64')}`, mimeType: 'image/png', sizes: ['512x512'] }];
+  } catch {
+    return undefined;
+  }
+})();
 
 const file = z.string().describe('Absolute path of an .aia file, or "project:<id>" for a project in the connected App Inventor account');
 const localFile = z.string().describe('Absolute path of an .aia file');
@@ -42,16 +54,32 @@ const blockOperation = z.discriminatedUnion('op', [
   z.object({ op: z.literal('delete'), ids: z.array(z.string()).min(1).describe('ids of top-level blocks') }),
 ]);
 
+const actions = [
+  z.object({ op: z.literal('tap'), text: z.string().optional().describe('Exact text of the control'), nth: z.number().int().min(1).optional().describe('Which one, from the top, if the text appears several times'), x: z.number().optional(), y: z.number().optional() }),
+  z.object({ op: z.literal('type'), text: z.string().describe('Any language in LDPlayer; only English letters, digits and common symbols in other emulators') }),
+  z.object({ op: z.literal('clear') }).describe('Empty the focused text box'),
+  z.object({ op: z.literal('key'), key: z.enum(['back', 'enter']) }),
+  z.object({ op: z.literal('swipe'), direction: z.enum(['up', 'down', 'left', 'right']) }),
+  z.object({ op: z.literal('wait'), seconds: z.number().min(0).max(20) }),
+] as const;
+const action = z.discriminatedUnion('op', actions);
+const part = z.boolean().optional().describe('True if the text is only a part of what is shown');
+const testStep = z.discriminatedUnion('op', [...actions,
+  z.object({ op: z.literal('see'), text: z.string().min(1), part }).describe('The text must appear within 8 seconds'),
+  z.object({ op: z.literal('notSee'), text: z.string().min(1), part }).describe('The text must be gone within 8 seconds'),
+]);
+
 const reply = (value: unknown) => ({ content: [{ type: 'text' as const, text: typeof value === 'string' ? value : JSON.stringify(value) }] });
 
 export function createServer(browser = new AppInventorBrowser(), devices = new Devices(), finder = new ExtensionFinder(browser.dataDir), studio = new Studio(browser.dataDir)): McpServer {
-  const server = new McpServer({ name: 'appinventor-mcp', version: VERSION }, {
+  const server = new McpServer({ name: 'appinventor-mcp', title: 'App Inventor 2 MCP', version: VERSION, ...icon && { icons: icon } }, {
     instructions: 'Creates and edits MIT App Inventor 2 projects, either as .aia files or directly in the user\'s account. Typical order: create_project or inspect_project, '
       + 'choose_style (for a new app or a redesign; the user picks a look), draw_assets, edit_components, block_guide (once), edit_blocks, validate_project. Apps should look professionally designed without the user having to ask: follow the guide that choose_style returns (design_guide shows it again), act on the designHints that edit_components returns, and judge the result in a screenshot. If the built-in components cannot do something, look for an extension with find_extension. Every change keeps the previous state as the only backup, so restore_backup undoes just the last change. '
       + 'For the account, call connect_app_inventor, then list_projects to find a project or upload_project to add a file, and pass "project:<id>" as the file. '
       + 'Such edits appear in the Chrome window, and the result contains the errors and warnings App Inventor itself reports. '
       + 'Each edit takes several seconds to be saved, so combine operations into few calls. '
       + 'To test a project from the account, always use connect_companion, which shows it in an Android emulator through MIT\'s AI Companion, and then app_action and app_screen. Without an emulator it shows a QR code for the user\'s own phone; then stop and let the user test. '
+      + 'If the user wants the whole app tested, write tests for all its functions with save_tests and run them with run_tests: quietly, unless they ask to see it. '
       + 'Write all texts that the app shows in the language the user wants for it. Chinese texts must be in Traditional Chinese (Taiwan usage), also when the conversation is in Simplified Chinese. '
       + 'Use build_project and run_app only if the user asks for an installable app (APK).',
   });
@@ -276,19 +304,26 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
       for (const t of catalog.types()) (groups[catalog.get(t)!.category] ??= []).push(t);
       return reply(groups);
     }
-    const signature = (params: { name: string; type: string }[]) => `(${params.map((p) => `${p.name}: ${p.type}`).join(', ')})`;
-    return reply(Object.fromEntries(a.types.map((t) => {
+    const signature = (params: Param[]) => `(${params.map((p) => `${p.name}: ${typed(p)}`).join(', ')})`;
+    const used = new Set<string>();
+    const typed = (p: { type: string; options?: string }) => {
+      const list = dropdown(p);
+      if (list) used.add(list.name);
+      return list ? `${list.strict ? '' : `${p.type} or `}option ${list.name}` : p.type;
+    };
+    const described = Object.fromEntries(a.types.map((t) => {
       const c = catalog.get(t);
       if (!c) throw new Error(`Unknown component type "${t}".${suggest(t, catalog.types())}`);
       const list = Object.entries(c.properties);
       return [t, {
         visible: !c.nonVisible,
         designerProperties: Object.fromEntries(list.filter(([, p]) => p.designer).map(([n, p]) => [n, p.designer])),
-        blockProperties: Object.fromEntries(list.filter(([, p]) => p.get || p.set).map(([n, p]) => [n, p.type + (p.get ? (p.set ? '' : ' (read only)') : ' (write only)')])),
+        blockProperties: Object.fromEntries(list.filter(([, p]) => p.get || p.set).map(([n, p]) => [n, typed(p) + (p.get ? (p.set ? '' : ' (read only)') : ' (write only)')])),
         events: Object.entries(c.events).map(([n, params]) => n + signature(params)),
         methods: Object.entries(c.methods).map(([n, m]) => n + signature(m.params) + (m.returns ? `: ${m.returns}` : '')),
       }];
-    })));
+    }));
+    return reply({ ...described, ...used.size && { options: Object.fromEntries([...used].map((o) => [o, OPTIONS[o]!.join(' ')])) } });
   });
 
   // --- blocks
@@ -570,17 +605,142 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
   server.registerTool('app_action', {
     description: 'Use the app started by run_app or connect_companion like a person would, and return what it shows afterwards. Always tap a text box before typing into it, because reading the screen can move the focus. Stops at the first action that fails.',
     inputSchema: {
-      actions: z.array(z.discriminatedUnion('op', [
-        z.object({ op: z.literal('tap'), text: z.string().optional().describe('Exact text of the control'), x: z.number().optional(), y: z.number().optional() }),
-        z.object({ op: z.literal('type'), text: z.string().describe('Any language in LDPlayer; only English letters, digits and common symbols in other emulators') }),
-        z.object({ op: z.literal('clear') }).describe('Empty the focused text box'),
-        z.object({ op: z.literal('key'), key: z.enum(['back', 'enter']) }),
-        z.object({ op: z.literal('swipe'), direction: z.enum(['up', 'down', 'left', 'right']) }),
-        z.object({ op: z.literal('wait'), seconds: z.number().min(0).max(20) }),
-      ])).min(1),
+      actions: z.array(action).min(1),
       device,
     },
   }, async (a) => reply(await devices.act(a.actions, a.device)));
+
+  // --- saved tests
+
+  const flows = new FlowStore(browser.dataDir);
+
+  server.registerTool('save_tests', {
+    description: 'Save tests of a project from the account, which run_tests repeats whenever needed. A test uses the app like a person and checks what it shows. Cover every function of the app, also wrong input such as an empty text box. '
+      + 'Try the steps with app_action first, because the texts must match exactly. Each test starts on Screen1 of a freshly started app, but data the app has stored (TinyDB, files, cloud) stays: end each test by removing what it added, or make it work with leftovers. Never let a test delete or change real data of the user.',
+    inputSchema: {
+      id: projectId,
+      tests: z.array(z.object({ name: z.string().min(1).describe('Short, in the user\'s language, for example "Add a task"'), steps: z.array(testStep).min(1).max(40) })).default([]).describe('Tests with an existing name replace it'),
+      remove: z.array(z.string()).default([]).describe('Names of tests to delete'),
+    },
+  }, async (a) => reply({ tests: (await flows.save(a.id, a.tests, a.remove)).map((f) => f.name) }));
+
+  server.registerTool('list_tests', {
+    description: 'Show the saved tests of a project with their steps.',
+    inputSchema: { id: projectId },
+    annotations: { readOnlyHint: true },
+  }, async (a) => reply({ tests: await flows.list(a.id) }));
+
+  server.registerTool('run_tests', {
+    description: 'Run the saved tests of a project in the emulator and report which ones fail. By default this happens quietly, without bringing any window to the front. '
+      + 'Set show only if the user wants to watch: the emulator then comes to the front, a window beside it ticks off the steps, and everything runs more slowly. Run the tests again after every change to a tested app.',
+    inputSchema: {
+      id: projectId,
+      names: z.array(z.string()).optional().describe('Only these tests. Omit to run all'),
+      show: z.boolean().default(false).describe('Let the user watch. Only if they asked to see it'),
+      language: z.enum(LANGUAGES).default('zh-TW').describe('Language of the window: zh-TW for everyone who speaks Chinese'),
+      device,
+    },
+  }, async (a) => {
+    const all = await flows.list(a.id);
+    if (!all.length) throw new Error('This project has no saved tests yet. Look at the app with inspect_project, read_blocks and connect_companion, then write tests with save_tests.');
+    const unknown = a.names?.find((n) => !all.some((f) => f.name === n));
+    if (unknown !== undefined) throw new Error(`There is no test "${unknown}". Tests: ${all.map((f) => f.name).join(', ')}.`);
+    const chosen = all.filter((f) => a.names?.includes(f.name) ?? true);
+    const target = await devices.companionDevice(a.device, false).catch((e: unknown) => {
+      throw e instanceof NoEmulator ? new Error(`Tests need an emulator. ${e.message} On their own phone, the user can only test by hand, with connect_companion.`) : e;
+    });
+    const name = (await browser.listProjects()).find((p) => p.id === a.id)?.name ?? a.id;
+    if (a.show) await devices.companionDevice(target);
+    // The window is a bonus: without it, the tests are still worth running.
+    const view = a.show ? await studio.showRun(name, chosen, a.language).catch((e: unknown) => { console.error(`The test window could not be shown: ${(e as Error).message}`); return undefined; }) : undefined;
+    const results: FlowResult[] = [];
+    let picture: Buffer | undefined;
+    const started = Date.now();
+    for (const [i, flow] of chosen.entries()) {
+      // Clients do not wait for ever.
+      if (i && Date.now() - started > 90_000) break;
+      const run = () => runFlow(devices, target, flow, { ...a.show && { pause: 900 }, ...view && { onStep: (s: number) => view.step(i, s) } });
+      const connect = () => browser.connectCompanion(a.id, (code) => devices.enterCode(target, code));
+      const restarted = results.at(-1)?.passed && await browser.restartInCompanion(a.id);
+      if (!restarted) await connect();
+      let result = await run();
+      // Something of the test before may have been left, such as an open dialog. Only a fresh start proves a failure.
+      if (!result.passed && restarted) { await connect(); result = await run(); }
+      if (!result.passed) picture ??= await devices.screenshot(target).catch(() => undefined);
+      results.push(result);
+      await view?.done(i, result);
+    }
+    const failed = results.filter((r) => !r.passed).length;
+    const remaining = chosen.slice(results.length).map((f) => f.name);
+    if (!remaining.length) await view?.finish(failed);
+    const report = reply({ passed: results.length - failed, failed, results, ...remaining.length && { remaining, next: 'Not finished. Call run_tests again with names set to the remaining tests, then report all results together.' } });
+    return picture ? { content: [...report.content, { type: 'image' as const, mimeType: 'image/png', data: picture.toString('base64') }] } : report;
+  });
+
+  // --- documents
+
+  server.registerTool('write_document', {
+    description: 'Make a document that explains an app from the account, as PDF or web page: screenshots, components, pictures of the blocks with explanations, and the saved tests. For homework, teaching or handing over an app. '
+      + 'Before, read the project with inspect_project and read_blocks, and for screenshots start it with connect_companion. Write all texts yourself, in plain words and the language of the reader: say what something is for and why, not just what its name already says. Do not claim anything you have not seen in the project.',
+    inputSchema: {
+      id: projectId,
+      file: z.string().optional().describe('Absolute path ending in .pdf or .html. Defaults to a new PDF in the Downloads folder'),
+      language: z.enum(LANGUAGES).default('zh-TW').describe('Language of the headings: zh-TW for everyone who speaks Chinese'),
+      title: z.string().min(1).describe('Name of the app'),
+      author: z.string().optional().describe('Only if the user gave it'),
+      summary: z.string().min(1).describe('What the app does and for whom, in a few sentences'),
+      usage: z.array(z.string()).default([]).describe('How to use the app, step by step'),
+      screenshots: z.array(z.object({ title: z.string(), text: z.string().default(''), actions: z.array(action).default([]).describe('What to do first, starting from where the picture before was taken') })).default([])
+        .describe('Taken now from the app that connect_companion or run_app started'),
+      components: z.array(z.object({ name: z.string(), screen: screenName, text: z.string().describe('Its purpose') })).default([]).describe('The important ones, not every spacer'),
+      blocks: z.array(z.object({ id: z.string().describe('id of a top-level block from read_blocks'), screen: screenName, title: z.string(), text: z.string().describe('What it does, step by step') })).default([]),
+      tests: z.boolean().default(false).describe('List the saved tests'),
+      sections: z.array(z.object({ title: z.string(), text: z.string() })).default([]).describe('Anything else, such as ideas for later'),
+      device, confirm,
+    },
+  }, async (a) => {
+    if (a.file !== undefined && (!path.isAbsolute(a.file) || !/\.(pdf|html)$/i.test(a.file))) throw new Error('file must be an absolute path ending in .pdf or .html.');
+    if (a.file !== undefined && await exists(a.file)) await requireConsent(`${a.file} already exists and would be overwritten.`, a.confirm);
+    const project = await load(`project:${a.id}`);
+    const components = a.components.map((c) => ({ name: c.name, text: c.text, type: findComponent(project.design(c.screen), c.name).component.$Type }));
+    const wanted = new Map<string, string[]>();
+    for (const b of a.blocks) wanted.set(b.screen, [...wanted.get(b.screen) ?? [], b.id]);
+    for (const [screen, ids] of wanted) {
+      const known = topBlocks(project.blocks(screen)).map((b) => b.attrs.id);
+      const unknown = ids.find((i) => !known.includes(i));
+      if (unknown) throw new Error(`${screen} has no top-level block with the id "${unknown}". Use read_blocks.`);
+    }
+    // First the emulator: taking pictures of the blocks can switch the screen of a connected app.
+    const screens = [];
+    for (const [i, s] of a.screenshots.entries()) {
+      try {
+        if (s.actions.length) await devices.act(s.actions, a.device);
+        const png = await devices.screenshot(a.device);
+        screens.push({ title: s.title, text: s.text, picture: `data:image/png;base64,${png.toString('base64')}`, wide: png.readUInt32BE(16) > png.readUInt32BE(20) });
+      } catch (e) {
+        throw new Error(`screenshots[${i}]: ${(e as Error).message}`);
+      }
+    }
+    const pictures = new Map<string, string>();
+    for (const [screen, ids] of wanted) for (const [id, picture] of await browser.blockPictures(a.id, screen, ids)) pictures.set(`${screen} ${id}`, picture);
+    const html = manualHtml({
+      title: a.title, author: a.author, date: new Date().toLocaleDateString(a.language, { dateStyle: 'long' }), summary: a.summary, usage: a.usage, screens, components,
+      blocks: a.blocks.map((b) => ({ title: b.title, text: b.text, picture: pictures.get(`${b.screen} ${b.id}`)! })),
+      tests: a.tests ? (await flows.list(a.id)).map((f) => ({ name: f.name, steps: f.steps.map((s) => describeStep(s, a.language)) })) : [],
+      sections: a.sections,
+    }, a.language);
+    let target = a.file;
+    if (!target) {
+      const downloads = path.join(os.homedir(), 'Downloads');
+      const folder = await exists(downloads) ? downloads : path.join(browser.dataDir, 'documents');
+      const base = a.title.replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 60);
+      for (let n = 1; !target || await exists(target); n++) target = path.join(folder, `${base}${n > 1 ? `_${n}` : ''}.pdf`);
+    }
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    await fs.writeFile(target, /\.pdf$/i.test(target) ? await studio.print(html) : html);
+    const left = project.screens().flatMap((s) => topBlocks(project.blocks(s)).filter((b) => !wanted.get(s)?.includes(b.attrs.id ?? '')).map((b) => `${s} ${b.attrs.id}`));
+    return reply({ file: target, ...left.length && { blocksNotExplained: left } });
+  });
 
   // --- backups
 

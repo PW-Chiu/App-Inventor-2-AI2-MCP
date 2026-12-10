@@ -20,10 +20,14 @@ Event parameters are variables inside "do", under the names describe_component s
 
 ## Values
 {"get":"TextBox1.Text"}   {"var":"global tasks"}   {"component":"Button1"}
+{"option":"FileScope.Shared"}                       a choice of a dropdown; describe_component shows where they fit
 {"call":"TinyDB1.GetValue","args":["tasks",[]]}     methods that return a value
 {"callProcedure":"double","args":[2]}
 {"local":{"i":1},"return":expr}
 {"do":[statements],"return":expr}
+
+Where describe_component shows a dropdown for a number or Enum, the name of the choice alone also works: {"set":"Screen1.AlignHorizontal","to":"Center"}
+Compare with one like this: {"block":"logic_compare","fields":{"OP":"EQ"},"inputs":{"A":{"var":"edge"},"B":{"option":"Direction.North"}}}
 
 ## Any component of a type
 {"getAny":"Button.Text","of":expr}  {"setAny":"Button.Text","of":expr,"to":expr}  {"callAny":"TextBox.HideKeyboard","of":expr}

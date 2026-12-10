@@ -1,6 +1,6 @@
 {
   "name": "appinventor-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server for creating, editing, building and testing MIT App Inventor 2 apps",
   "license": "MIT",
   "repository": {
@@ -15,6 +15,7 @@
   },
   "files": [
     "dist",
+    "assets",
     "NOTICE",
     "README.zh-TW.md"
   ],
@@ -25,6 +26,7 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "bundle": "npm run build && node scripts/bundle.mjs",
     "prepublishOnly": "npm run typecheck && npm test && npm run build",
     "prepare": "npm run build"
   },

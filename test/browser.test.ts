@@ -14,9 +14,9 @@ import { parseWorkspace, serializeWorkspace } from '../src/blocks.js';
 import { AppInventorBrowser } from '../src/browser.js';
 import { Devices, NoEmulator } from '../src/device.js';
 import { Project, exists } from '../src/project.js';
+import { createServer } from '../src/server.js';
 
 let adb: (args: string[]) => Buffer = () => Buffer.from('');
-import { createServer } from '../src/server.js';
 
 const chrome = (await Promise.all([process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].map(async (p) => (p && await exists(p) ? p : undefined)))).find(Boolean);

@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, type Browser } from 'playwright-core';
 import { findChrome } from './browser.js';
+import { type Flow, type FlowResult, describeProblem, describeStep } from './flows.js';
 import { type Art, type Sample, type StyleName, STYLES, drawArt, exampleHtml, styleNames } from './styles.js';
 
 export const LANGUAGES = ['en', 'zh-TW'] as const;
@@ -31,7 +32,31 @@ const previewPage = (sample: Sample, language: Language) => {
   <main>${styleNames.map((n, i) => `<button data-style="${n}" aria-label="${STYLES[n].names[at]}"><div class="phone">${exampleHtml(n, sample)}</div><b>${i + 1}. ${STYLES[n].names[at]}</b><small>${STYLES[n].moods[at]}</small></button>`).join('')}</main></html>`;
 };
 
+const RUN_WORDS = {
+  en: { title: 'Testing', passed: 'passed', failed: 'failed', running: 'Test running. Watch the emulator.', connecting: 'Starting the app …', good: 'Everything works.', bad: (n: number) => `${n} of the tests failed.` },
+  'zh-TW': { title: '測試', passed: '通過', failed: '失敗', running: '測試中，請看模擬器。', connecting: '正在啟動 App …', good: '全部通過。', bad: (n: number) => `有 ${n} 項測試失敗。` },
+} as const;
+const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+const runPage = (title: string, flows: Flow[], language: Language) => `<!DOCTYPE html><html lang="${language}"><meta charset="utf-8"><title>${escape(title)}</title><style>
+    body{margin:0;background:#F4F4F1;color:#1B1D21;font:16px/1.5 'Segoe UI','Microsoft JhengHei','PingFang TC',system-ui,sans-serif}
+    header{position:sticky;top:0;background:#1B1D21;color:#fff;padding:18px 20px}h1{margin:0;font-size:20px}#state{margin:2px 0 0;color:#C9CCD3}
+    section{padding:14px 20px 12px;border-bottom:1px solid #D9D9D3}h2{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:12px}
+    h2 span{font-weight:600;white-space:nowrap}ol{margin:8px 0 0;padding-left:26px;display:none}section.on ol,section.bad ol{display:block}
+    li{color:#6A6D75}li.done{color:#1B1D21}li.now{color:#1B1D21;font-weight:700;background:#FFE27A}li.wrong{color:#B3261E;font-weight:700}
+    .ok h2 span{color:#1E7A3C}.bad h2 span{color:#B3261E}.why{margin:8px 0 0;color:#B3261E;overflow-wrap:anywhere}
+  </style><header><h1>${escape(title)}</h1><p id="state">${RUN_WORDS[language].connecting}</p></header>
+  ${flows.map((f) => `<section><h2>${escape(f.name)}<span></span></h2><ol>${f.steps.map((s) => `<li>${escape(describeStep(s, language))}</li>`).join('')}</ol></section>`).join('')}</html>`;
+
+/** The window that shows which step of a test is running. Nothing here may disturb the test itself, so all problems are ignored. */
+export interface RunWindow {
+  step(flow: number, step: number): Promise<void>;
+  done(flow: number, result: FlowResult): Promise<void>;
+  finish(failed: number): Promise<void>;
+}
+
 export class Studio {
+  private runs: Browser | undefined;
   constructor(private readonly dataDir: string, private readonly options: { chromePath?: string; headless?: boolean } = {}) {}
 
   private async open(headless: boolean, args: string[] = []): Promise<Browser> {
@@ -89,6 +114,60 @@ export class Studio {
     } finally {
       await browser.close();
     }
+  }
+
+  /** Prints a page that needs nothing from outside as PDF. */
+  async print(html: string): Promise<Uint8Array> {
+    const browser = await this.open(true);
+    try {
+      const context = await browser.newContext({ javaScriptEnabled: false, offline: true });
+      const page = await context.newPage();
+      await page.setContent(html, { waitUntil: 'load' });
+      return new Uint8Array(await page.pdf({
+        preferCSSPageSize: true, printBackground: true, displayHeaderFooter: true, headerTemplate: '<span></span>',
+        footerTemplate: '<div style="width:100%;text-align:center;font:9px sans-serif;color:#5C6068"><span class="pageNumber"></span></div>',
+      }));
+    } finally {
+      await browser.close();
+    }
+  }
+
+  /** Opens a window that lists the tests. It stays open until the next run or until the user closes it. */
+  async showRun(app: string, flows: Flow[], language: Language): Promise<RunWindow> {
+    await this.runs?.close().catch(() => undefined);
+    const words = RUN_WORDS[language];
+    this.runs = await this.open(false, ['--window-size=420,600', '--window-position=0,0']);
+    const page = await this.runs.newPage({ viewport: null });
+    await page.setContent(runPage(`${words.title}：${app}`.replace('：', language === 'en' ? ': ' : '：'), flows, language), { waitUntil: 'load' });
+    // The lower left corner covers the least of an emulator that fills most of the screen.
+    const cdp = await page.context().newCDPSession(page);
+    const { windowId, bounds } = await cdp.send('Browser.getWindowForTarget');
+    await cdp.send('Browser.setWindowBounds', { windowId, bounds: { left: 0, top: Math.max(0, await page.evaluate(() => screen.availHeight) - (bounds.height ?? 600)) } });
+    await page.bringToFront();
+    const quietly = (work: Promise<unknown>) => work.then(() => undefined, () => undefined);
+    return {
+      step: (flow, step) => quietly(page.evaluate(([f, s, text]) => {
+        document.querySelector('#state')!.textContent = text;
+        document.querySelectorAll('section').forEach((e, i) => {
+          e.classList.toggle('on', i === f);
+          if (i !== f) return;
+          e.querySelectorAll('li').forEach((li, k) => { li.className = k < s ? 'done' : k === s ? 'now' : ''; });
+          e.scrollIntoView({ block: 'center' });
+        });
+      }, [flow, step, words.running] as const)),
+      done: (flow, result) => quietly(page.evaluate(([f, ok, label, wrong, why]) => {
+        const e = document.querySelectorAll('section')[f]!;
+        e.className = ok ? 'ok' : 'bad';
+        e.querySelector('span')!.textContent = label;
+        if (ok) return;
+        e.querySelectorAll('li').forEach((li, k) => { li.className = k < wrong ? 'done' : k === wrong ? 'wrong' : ''; });
+        const p = document.createElement('p');
+        p.className = 'why';
+        p.textContent = why;
+        e.append(p);
+      }, [flow, result.passed, result.passed ? words.passed : words.failed, (result.failedStep ?? 0) - 1, describeProblem(result, flows[flow]!, language)] as const)),
+      finish: (failed) => quietly(page.evaluate((text) => { document.querySelector('#state')!.textContent = text; }, failed ? words.bad(failed) : words.good)),
+    };
   }
 
   /** Lets the user click a preview. Undefined if the window is closed or the time is up. */

@@ -1,7 +1,7 @@
 // Converts between Blockly XML (.bky files) and a compact JSON notation.
 // The notation is documented for models in guide.ts.
 import { randomBytes } from 'node:crypto';
-import { BLOCKS, BLOCKS_VERSION, Catalog, YA_VERSION, suggest, yailCheck, type BlockInfo, type Check } from './catalog.js';
+import { BLOCKS, BLOCKS_VERSION, Catalog, OPTIONS, YA_VERSION, dropdown, suggest, yailCheck, type BlockInfo, type Check, type MethodInfo, type PropertyInfo } from './catalog.js';
 import { parseXml, serializeXml, walkXml, xml, type Xml } from './xml.js';
 
 export type Json = null | string | number | boolean | Json[] | { [key: string]: Json };
@@ -133,6 +133,21 @@ class Encoder {
       throw new Error(`${where}: type mismatch. This socket accepts ${check.join('/')}, but the value is ${b.out.join('/')}.`);
     }
     return xml('value', { name }, [b.el]);
+  }
+
+  /** A socket of a component. If it has a dropdown, the name of a choice is enough. */
+  private choice(name: string, expr: Json | undefined, item: { type: string; options?: string } | undefined, scope: Scope, where: string): Xml | undefined {
+    const list = dropdown(item);
+    if (!list) return this.value(name, expr, yailCheck(item?.type, 'input'), scope, where);
+    const choices = OPTIONS[list.name]!;
+    // A text can also be the real value of a choice, so in a text socket only {"option":...} means the dropdown.
+    if (typeof expr === 'string' && (list.strict || (item!.type === 'number' && !NUMBER.test(expr)))) {
+      if (!choices.includes(expr)) throw new Error(`${where}: "${expr}" is not one of the choices: ${choices.join(', ')}.`);
+      expr = { option: `${list.name}.${expr}` };
+    }
+    if (list.strict && (typeof expr === 'number' || typeof expr === 'boolean' || Array.isArray(expr))) throw new Error(`${where}: expected one of ${choices.join(', ')}.`);
+    const check = list.strict ? [] : yailCheck(item!.type, 'input');
+    return this.value(name, expr, check && [...check, `${list.name}Enum`], scope, where);
   }
 
   private build(j: Json, scope: Scope, where: string, want?: Want): Built {
@@ -283,14 +298,14 @@ class Encoder {
   private access(j: Node, any: boolean, set: boolean, ref: string, scope: Scope, where: string): Built {
     this.only(j, [ref, ...(any ? ['of'] : []), ...(set ? ['to'] : [])], where);
     const { target, type, name } = this.member(j[ref], any, where);
-    const p = this.lookup<{ type: string; get?: boolean; set?: boolean }>(type, 'properties', name, where);
+    const p = this.lookup<PropertyInfo>(type, 'properties', name, where);
     if (p && !(set ? p.set : p.get)) throw new Error(`${where}: ${type}.${name} cannot be ${set ? 'set' : 'read'} with blocks.`);
     const attrs: Record<string, string> = { component_type: type, set_or_get: set ? 'set' : 'get', property_name: name, is_generic: String(any) };
     if (!any) attrs.instance_name = target;
     return {
       el: block('component_set_get', mutation(attrs), any ? undefined : field('COMPONENT_SELECTOR', target), field('PROP', name),
         any ? this.value('COMPONENT', j.of, [type, 'COMPONENT'], scope, `${where}.of`) : undefined,
-        set ? this.value('VALUE', j.to, yailCheck(p?.type, 'input'), scope, `${where}.to`) : undefined),
+        set ? this.choice('VALUE', j.to, p, scope, `${where}.to`) : undefined),
       kind: set ? 'statement' : 'value', out: set ? null : yailCheck(p?.type, 'output'),
     };
   }
@@ -302,7 +317,7 @@ class Encoder {
   private method(j: Node, any: boolean, scope: Scope, where: string, want?: Want): Built {
     this.only(j, any ? ['callAny', 'of', 'args'] : ['call', 'args'], where);
     const { target, type, name } = this.member(any ? j.callAny : j.call, any, where);
-    const m = this.lookup<{ params: { type: string }[]; returns?: string }>(type, 'methods', name, where);
+    const m = this.lookup<MethodInfo>(type, 'methods', name, where);
     const args = this.args(j.args, m?.params.length, `${type}.${name}`, where);
     const kind: Want = m ? (m.returns ? 'value' : 'statement') : want ?? 'statement';
     const attrs: Record<string, string> = { component_type: type, method_name: name, is_generic: String(any) };
@@ -313,7 +328,7 @@ class Encoder {
     return {
       el: block('component_method', mutation(attrs), any ? undefined : field('COMPONENT_SELECTOR', target), unit ? field('TIME_UNIT', unit) : undefined,
         any ? this.value('COMPONENT', j.of, [type, 'COMPONENT'], scope, `${where}.of`) : undefined,
-        ...args.map((a, i) => this.value(`ARG${i}`, a, yailCheck(m?.params[i]?.type, 'input'), scope, `${where}.args[${i}]`))),
+        ...args.map((a, i) => this.choice(`ARG${i}`, a, m?.params[i], scope, `${where}.args[${i}]`))),
       kind, out: kind === 'value' ? yailCheck(m?.returns, 'output') : null,
     };
   }
@@ -329,6 +344,14 @@ class Encoder {
       el: block('component_component_block', mutation({ component_type: type, instance_name: name }), field('COMPONENT_SELECTOR', name)),
       kind: 'value', out: [type, 'COMPONENT', 'Key'],
     };
+  }
+
+  $option(j: Node, _scope: Scope, where: string): Built {
+    this.only(j, ['option'], where);
+    const [list = '', name = '', ...rest] = String(j.option).split('.');
+    if (!Object.hasOwn(OPTIONS, list)) throw new Error(`${where}: there is no dropdown "${list}".${suggest(list, Object.keys(OPTIONS)) || ` Dropdowns: ${Object.keys(OPTIONS).join(', ')}.`}`);
+    if (rest.length || !OPTIONS[list]!.includes(name)) throw new Error(`${where}: "${String(j.option)}" must be ${list}. followed by one of ${OPTIONS[list]!.join(', ')}.`);
+    return { el: block('helpers_dropdown', mutation({ key: list }), field('OPTION', name)), kind: 'value', out: ['Key', `${list}Enum`] };
   }
 
   // --- variables
@@ -473,7 +496,7 @@ class Encoder {
 
 // Order matters: "return" also appears inside "local", so it is tried after it.
 const FORMS = ['event', 'anyEvent', 'global', 'procedure', 'callProcedure', 'get', 'set', 'getAny', 'setAny', 'call', 'callAny',
-  'component', 'var', 'setVar', 'local', 'if', 'return', 'block', 'xml'] as const;
+  'component', 'option', 'var', 'setVar', 'local', 'if', 'return', 'block', 'xml'] as const;
 
 const SPECIAL: Record<string, string> = {
   global_declaration: '{"global":name,"value":...}',
@@ -486,6 +509,7 @@ const SPECIAL: Record<string, string> = {
   procedures_callnoreturn: '{"callProcedure":name,"args":[...]}',
   procedures_callreturn: '{"callProcedure":name,"args":[...]}',
   controls_if: '{"if":...,"then":[...],"else":[...]}',
+  helpers_dropdown: '{"option":"List.Choice"}',
 };
 
 const repeatName = (type: string, info: BlockInfo, i: number) => (type.startsWith('logic_') && i < 2 ? 'AB'[i]! : info.repeat!.prefix + i);
@@ -748,6 +772,14 @@ const DECODERS: Record<string, (this: Decoder, r: Reader) => Json> = {
     const { any, ref } = this.target(r);
     if (any) throw new Unsupported();
     return { component: ref };
+  },
+  helpers_dropdown(r) {
+    const list = r.attr('key') ?? '';
+    const name = r.field('OPTION') ?? r.attr('value') ?? '';
+    r.attr('value');
+    // Lists of extensions and old choices are not known here.
+    if (!Object.hasOwn(OPTIONS, list) || !OPTIONS[list]!.includes(name)) throw new Unsupported();
+    return { option: `${list}.${name}` };
   },
   global_declaration(r) {
     return { global: r.field('NAME') ?? '', value: this.value(r.input('VALUE')) };

@@ -1,9 +1,11 @@
 import blockData from './data/blocks.json' with { type: 'json' };
 import componentData from './data/components.json' with { type: 'json' };
 
-export interface Param { name: string; type: string }
+/** `options` names the dropdown (a key of OPTIONS) that belongs to a value. */
+export interface Param { name: string; type: string; options?: string }
 export interface PropertyInfo {
   type: string;
+  options?: string;
   /** Readable / writable from blocks. */
   get?: boolean;
   set?: boolean;
@@ -37,12 +39,21 @@ const blockTypes = blockData.types as unknown as Record<string, { input: Check; 
 export const RELEASE = componentData.release;
 export const YA_VERSION = componentData.yaVersion;
 export const BLOCKS_VERSION = componentData.blocksVersion;
+/** Dropdown name -> its choices. */
+export const OPTIONS = componentData.options as Record<string, string[]>;
 export const BLOCKS = blockData.blocks as unknown as Record<string, BlockInfo>;
 
 /** Blockly checks for a component property/parameter type. Unknown types accept anything. */
 export function yailCheck(type: string | undefined, direction: 'input' | 'output'): Check {
   const key = type === 'color' ? 'number' : type;
   return (key && Object.hasOwn(blockTypes, key) && blockTypes[key]![direction]) || null;
+}
+
+/** The dropdown of a property or parameter, and whether nothing but its choices fits. */
+export function dropdown(item: { type: string; options?: string } | undefined): { name: string; strict: boolean } | undefined {
+  if (item?.options) return { name: item.options, strict: false };
+  const name = item && /(?:^|\.)(\w+)Enum$/.exec(item.type)?.[1];
+  return name && Object.hasOwn(OPTIONS, name) ? { name, strict: true } : undefined;
 }
 
 export function suggest(name: string, candidates: Iterable<string>): string {

@@ -1,3 +1,5 @@
+<img src="assets/icon.png" width="96" alt="">
+
 # App Inventor 2 MCP
 
 Build [MIT App Inventor 2](https://appinventor.mit.edu/) apps by talking to an AI assistant. It designs the screens, puts the blocks together in your own App Inventor account, and tests the app in an Android emulator. [繁體中文說明](README.zh-TW.md)
@@ -11,6 +13,8 @@ Build [MIT App Inventor 2](https://appinventor.mit.edu/) apps by talking to an A
 - **Designed, not generated**: six visual styles to choose from with previews of your own app, pictures and icons drawn to match, and automatic checks for colours, spacing and buttons.
 - **Test in an emulator**: connects MIT AI2 Companion by itself, then reads the screen, taps, types and swipes.
 - **Or test on your own phone**: without an emulator, it shows the AI Companion's QR code for you to scan.
+- **Repeat tests automatically**: saves tests of your app and runs them all again after a change, quietly or, if you ask to see it, in front of you.
+- **Write the documentation**: a PDF or web page with screenshots, pictures of the blocks and explanations, for homework or teaching.
 - **Find extensions**: searches MIT's list and the App Inventor community for free extensions.
 - **Build**: APK and AAB files.
 - **Undo**: keeps a backup before every change, and asks before deleting or overwriting.
@@ -189,6 +193,8 @@ To remove it, delete the `appinventor` entry from the configuration, then the fo
 | Extensions | `find_extension` `read_extension` `add_extension` |
 | Website | `connect_app_inventor` `list_projects` `open_project` `upload_project` `download_project` `build_project` |
 | Emulator | `list_devices` `run_app` `connect_companion` `app_screen` `app_action` |
+| Tests | `save_tests` `list_tests` `run_tests` |
+| Documents | `write_document` |
 | Backups | `list_backups` `restore_backup` |
 
 Blocks are written in a compact JSON notation, for example:
@@ -257,6 +263,23 @@ Start your emulator and turn on ADB debugging (LDPlayer: Settings > Other settin
 - In LDPlayer, text in any language can be typed. Other emulators only accept English letters, digits and common symbols.
 - While a text box has the focus, reading the screen may move the focus elsewhere.
 - Set `ADB_PATH` if `adb` is not found. Real phones are refused unless you set `APPINVENTOR_ALLOW_PHONE=1`.
+
+## Automatic tests
+
+> Test the whole app.
+
+The assistant writes a test for each function, such as "add a task", and saves them in `~/.appinventor-mcp/tests`. Later, "run the tests again" is enough. It tells you which step failed and what was on the screen.
+
+- Normally the tests run quietly, and no window comes to the front. The emulator must be running.
+- If you say that you want to watch, the emulator comes to the front, a small window shows the current step, and everything runs more slowly.
+- Each test starts on `Screen1`. Data that the app has stored stays, so tests should remove what they add.
+- Tests need an emulator. On a phone, you test by hand.
+
+## Documents
+
+> Write a document that explains this app.
+
+`write_document` takes screenshots in the emulator and lets App Inventor draw the blocks. The assistant writes the explanations, so read them before you hand the document in. Without a path, the PDF goes to your Downloads folder.
 
 ## Safety
 
