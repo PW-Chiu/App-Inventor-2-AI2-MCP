@@ -6,6 +6,10 @@ Build [MIT App Inventor 2](https://appinventor.mit.edu/) apps by talking to an A
 
 **Status: early development.** Tested on Windows 11 with Claude Code and LDPlayer 9. Not affiliated with MIT.
 
+[![Preview of the recording: components and blocks are added in App Inventor, then cards are swiped in the emulator](docs/demo.gif)](docs/demo.mp4)
+
+[Watch the whole recording](docs/demo.mp4) (1:46, captions in Traditional Chinese): from opening App Inventor to a finished swipe-to-match dating app, tested in the emulator. It is cut and sped up, some parts are in a different order, personal details are covered, and the people in the app are fictional.
+
 ## Features
 
 - **Create and edit apps**: screens, components, blocks and assets, in your App Inventor account or in `.aia` files.
