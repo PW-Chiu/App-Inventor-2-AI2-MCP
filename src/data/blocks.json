@@ -1,0 +1,2675 @@
+{
+ "types": {
+  "number": {
+   "input": [
+    "Number"
+   ],
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ]
+  },
+  "matrix": {
+   "input": [
+    "Matrix"
+   ],
+   "output": [
+    "Matrix",
+    "String",
+    "Array"
+   ]
+  },
+  "text": {
+   "input": [
+    "String"
+   ],
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ]
+  },
+  "boolean": {
+   "input": [
+    "Boolean"
+   ],
+   "output": [
+    "Boolean",
+    "String"
+   ]
+  },
+  "list": {
+   "input": [
+    "Array"
+   ],
+   "output": [
+    "Array",
+    "String"
+   ]
+  },
+  "component": {
+   "input": [
+    "COMPONENT"
+   ],
+   "output": [
+    "COMPONENT",
+    "Key"
+   ]
+  },
+  "InstantInTime": {
+   "input": [
+    "InstantInTime"
+   ],
+   "output": [
+    "InstantInTime"
+   ]
+  },
+  "procedure": {
+   "input": [
+    "YailProcedure"
+   ],
+   "output": [
+    "YailProcedure"
+   ]
+  },
+  "any": {
+   "input": null,
+   "output": null
+  },
+  "dictionary": {
+   "input": [
+    "Dictionary"
+   ],
+   "output": [
+    "Dictionary",
+    "String",
+    "Array"
+   ]
+  },
+  "pair": {
+   "input": [
+    "Pair"
+   ],
+   "output": [
+    "Pair",
+    "String",
+    "Array"
+   ]
+  },
+  "key": {
+   "input": [
+    "Key"
+   ],
+   "output": [
+    "String",
+    "Key"
+   ]
+  },
+  "enum": {
+   "input": null,
+   "output": [
+    "Key"
+   ]
+  }
+ },
+ "blocks": {
+  "color_black": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "COLOR": "text"
+   }
+  },
+  "color_blue": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "COLOR": "text"
+   }
+  },
+  "color_cyan": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "COLOR": "text"
+   }
+  },
+  "color_dark_gray": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "COLOR": "text"
+   }
+  },
+  "color_gray": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "COLOR": "text"
+   }
+  },
+  "color_green": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "COLOR": "text"
+   }
+  },
+  "color_light_gray": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "COLOR": "text"
+   }
+  },
+  "color_magenta": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "COLOR": "text"
+   }
+  },
+  "color_make_color": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "COLORLIST": [
+     "Array"
+    ]
+   },
+   "fields": {}
+  },
+  "color_orange": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "COLOR": "text"
+   }
+  },
+  "color_pink": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "COLOR": "text"
+   }
+  },
+  "color_red": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "COLOR": "text"
+   }
+  },
+  "color_split_color": {
+   "kind": "value",
+   "output": [
+    "Array",
+    "String"
+   ],
+   "inputs": {
+    "COLOR": [
+     "Number"
+    ]
+   },
+   "fields": {}
+  },
+  "color_white": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "COLOR": "text"
+   }
+  },
+  "color_yellow": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "COLOR": "text"
+   }
+  },
+  "controls_break": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {},
+   "fields": {}
+  },
+  "controls_choose": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "TEST": [
+     "Boolean"
+    ],
+    "THENRETURN": null,
+    "ELSERETURN": null
+   },
+   "fields": {}
+  },
+  "controls_closeApplication": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {},
+   "fields": {}
+  },
+  "controls_closeScreen": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {},
+   "fields": {}
+  },
+  "controls_closeScreenWithPlainText": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "TEXT": [
+     "String"
+    ]
+   },
+   "fields": {}
+  },
+  "controls_closeScreenWithValue": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "SCREEN": null
+   },
+   "fields": {}
+  },
+  "controls_do_then_return": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "STM": "statements",
+    "VALUE": null
+   },
+   "fields": {}
+  },
+  "controls_eval_but_ignore": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "VALUE": null
+   },
+   "fields": {}
+  },
+  "controls_forEach": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "LIST": [
+     "Array"
+    ],
+    "DO": "statements"
+   },
+   "fields": {
+    "VAR": "variable"
+   }
+  },
+  "controls_forRange": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "START": [
+     "Number"
+    ],
+    "END": [
+     "Number"
+    ],
+    "STEP": [
+     "Number"
+    ],
+    "DO": "statements"
+   },
+   "fields": {
+    "VAR": "variable"
+   }
+  },
+  "controls_for_each_dict": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "DICT": [
+     "Dictionary"
+    ],
+    "DO": "statements"
+   },
+   "fields": {
+    "KEY": "variable",
+    "VALUE": "variable"
+   }
+  },
+  "controls_getPlainStartText": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {}
+  },
+  "controls_getStartValue": {
+   "kind": "value",
+   "output": null,
+   "inputs": {},
+   "fields": {}
+  },
+  "controls_if": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "IF0": [
+     "Boolean"
+    ],
+    "DO0": "statements"
+   },
+   "fields": {}
+  },
+  "controls_openAnotherScreen": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "SCREEN": [
+     "String"
+    ]
+   },
+   "fields": {}
+  },
+  "controls_openAnotherScreenWithStartValue": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "SCREENNAME": [
+     "String"
+    ],
+    "STARTVALUE": null
+   },
+   "fields": {}
+  },
+  "controls_run_after_period": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "MILLIS": [
+     "Number"
+    ],
+    "PROCEDURE": [
+     "YailProcedure"
+    ]
+   },
+   "fields": {}
+  },
+  "controls_run_in_background": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "PROCEDURE": [
+     "YailProcedure"
+    ],
+    "CALLBACK": [
+     "YailProcedure"
+    ]
+   },
+   "fields": {}
+  },
+  "controls_while": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "TEST": [
+     "Boolean"
+    ],
+    "DO": "statements"
+   },
+   "fields": {}
+  },
+  "dictionaries_alist_to_dict": {
+   "kind": "value",
+   "output": [
+    "Dictionary",
+    "String",
+    "Array"
+   ],
+   "inputs": {
+    "PAIRS": [
+     "Array"
+    ]
+   },
+   "fields": {}
+  },
+  "dictionaries_combine_dicts": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "DICT1": [
+     "Dictionary"
+    ],
+    "DICT2": [
+     "Dictionary"
+    ]
+   },
+   "fields": {}
+  },
+  "dictionaries_copy": {
+   "kind": "value",
+   "output": [
+    "Dictionary",
+    "String",
+    "Array"
+   ],
+   "inputs": {
+    "DICT": [
+     "Dictionary"
+    ]
+   },
+   "fields": {}
+  },
+  "dictionaries_create_with": {
+   "kind": "value",
+   "output": [
+    "Dictionary",
+    "String",
+    "Array"
+   ],
+   "inputs": {},
+   "fields": {},
+   "repeat": {
+    "prefix": "ADD",
+    "check": [
+     "Pair"
+    ]
+   }
+  },
+  "dictionaries_delete_pair": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "DICT": [
+     "Dictionary"
+    ],
+    "KEY": [
+     "Key"
+    ]
+   },
+   "fields": {}
+  },
+  "dictionaries_dict_to_alist": {
+   "kind": "value",
+   "output": [
+    "Array",
+    "String"
+   ],
+   "inputs": {
+    "DICT": [
+     "Dictionary"
+    ]
+   },
+   "fields": {}
+  },
+  "dictionaries_get_values": {
+   "kind": "value",
+   "output": [
+    "Array",
+    "String"
+   ],
+   "inputs": {
+    "DICT": [
+     "Dictionary"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "KEYS",
+     "VALUES"
+    ]
+   }
+  },
+  "dictionaries_getters": {
+   "kind": "value",
+   "output": [
+    "Array",
+    "String"
+   ],
+   "inputs": {
+    "DICT": [
+     "Dictionary"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "KEYS",
+     "VALUES"
+    ]
+   }
+  },
+  "dictionaries_is_dict": {
+   "kind": "value",
+   "output": [
+    "Boolean",
+    "String"
+   ],
+   "inputs": {
+    "THING": null
+   },
+   "fields": {}
+  },
+  "dictionaries_is_key_in": {
+   "kind": "value",
+   "output": [
+    "Boolean",
+    "String"
+   ],
+   "inputs": {
+    "KEY": [
+     "Key"
+    ],
+    "DICT": [
+     "Dictionary"
+    ]
+   },
+   "fields": {}
+  },
+  "dictionaries_length": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "DICT": [
+     "Dictionary"
+    ]
+   },
+   "fields": {}
+  },
+  "dictionaries_lookup": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "KEY": [
+     "Key"
+    ],
+    "DICT": [
+     "Dictionary"
+    ],
+    "NOTFOUND": null
+   },
+   "fields": {}
+  },
+  "dictionaries_recursive_lookup": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "KEYS": [
+     "Array"
+    ],
+    "DICT": [
+     "Dictionary"
+    ],
+    "NOTFOUND": null
+   },
+   "fields": {}
+  },
+  "dictionaries_recursive_set": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "KEYS": [
+     "Array"
+    ],
+    "DICT": [
+     "Dictionary"
+    ],
+    "VALUE": null
+   },
+   "fields": {}
+  },
+  "dictionaries_set_pair": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "KEY": [
+     "Key"
+    ],
+    "DICT": [
+     "Dictionary"
+    ],
+    "VALUE": null
+   },
+   "fields": {}
+  },
+  "dictionaries_walk_all": {
+   "kind": "value",
+   "output": null,
+   "inputs": {},
+   "fields": {}
+  },
+  "dictionaries_walk_tree": {
+   "kind": "value",
+   "output": [
+    "Array",
+    "String"
+   ],
+   "inputs": {
+    "PATH": [
+     "Array"
+    ],
+    "DICT": [
+     "Dictionary"
+    ]
+   },
+   "fields": {}
+  },
+  "global_declaration": {
+   "kind": "top",
+   "output": null,
+   "inputs": {
+    "VALUE": null
+   },
+   "fields": {
+    "NAME": "text"
+   }
+  },
+  "helpers_assets": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "ASSET": "text"
+   }
+  },
+  "helpers_dropdown": {
+   "kind": "value",
+   "output": null,
+   "inputs": {},
+   "fields": {
+    "OPTION": "text"
+   }
+  },
+  "helpers_provider": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "PROVIDER": "text"
+   }
+  },
+  "helpers_providermodel": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "PROVIDERMODEL": "text"
+   }
+  },
+  "helpers_screen_names": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "SCREEN": "text"
+   }
+  },
+  "lexical_variable_get": {
+   "kind": "value",
+   "output": null,
+   "inputs": {},
+   "fields": {
+    "VAR": "text"
+   }
+  },
+  "lexical_variable_set": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "VALUE": null
+   },
+   "fields": {
+    "VAR": "text"
+   }
+  },
+  "lists_add_items": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "LIST": [
+     "Array"
+    ]
+   },
+   "fields": {},
+   "repeat": {
+    "prefix": "ITEM",
+    "check": null
+   }
+  },
+  "lists_append_list": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "LIST0": [
+     "Array"
+    ],
+    "LIST1": [
+     "Array"
+    ]
+   },
+   "fields": {}
+  },
+  "lists_but_first": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "LIST": [
+     "Array"
+    ]
+   },
+   "fields": {}
+  },
+  "lists_but_last": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "LIST": [
+     "Array"
+    ]
+   },
+   "fields": {}
+  },
+  "lists_copy": {
+   "kind": "value",
+   "output": [
+    "Array",
+    "String"
+   ],
+   "inputs": {
+    "LIST": [
+     "Array"
+    ]
+   },
+   "fields": {}
+  },
+  "lists_create_with": {
+   "kind": "value",
+   "output": [
+    "Array",
+    "String"
+   ],
+   "inputs": {},
+   "fields": {},
+   "repeat": {
+    "prefix": "ADD",
+    "check": null
+   }
+  },
+  "lists_filter": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "LIST": [
+     "Array"
+    ],
+    "TEST": null
+   },
+   "fields": {
+    "VAR": "variable"
+   }
+  },
+  "lists_from_csv_row": {
+   "kind": "value",
+   "output": [
+    "Array",
+    "String"
+   ],
+   "inputs": {
+    "TEXT": [
+     "String"
+    ]
+   },
+   "fields": {}
+  },
+  "lists_from_csv_table": {
+   "kind": "value",
+   "output": [
+    "Array",
+    "String"
+   ],
+   "inputs": {
+    "TEXT": [
+     "String"
+    ]
+   },
+   "fields": {}
+  },
+  "lists_insert_item": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "LIST": [
+     "Array"
+    ],
+    "INDEX": [
+     "Number"
+    ],
+    "ITEM": null
+   },
+   "fields": {}
+  },
+  "lists_is_empty": {
+   "kind": "value",
+   "output": [
+    "Boolean",
+    "String"
+   ],
+   "inputs": {
+    "LIST": [
+     "Array"
+    ]
+   },
+   "fields": {}
+  },
+  "lists_is_in": {
+   "kind": "value",
+   "output": [
+    "Boolean",
+    "String"
+   ],
+   "inputs": {
+    "ITEM": null,
+    "LIST": [
+     "Array"
+    ]
+   },
+   "fields": {}
+  },
+  "lists_is_list": {
+   "kind": "value",
+   "output": [
+    "Boolean",
+    "String"
+   ],
+   "inputs": {
+    "ITEM": null
+   },
+   "fields": {}
+  },
+  "lists_join_with_separator": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "SEPARATOR": [
+     "String"
+    ],
+    "LIST": [
+     "Array"
+    ]
+   },
+   "fields": {}
+  },
+  "lists_length": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "LIST": [
+     "Array"
+    ]
+   },
+   "fields": {}
+  },
+  "lists_lookup_in_pairs": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "KEY": null,
+    "LIST": [
+     "Array"
+    ],
+    "NOTFOUND": null
+   },
+   "fields": {}
+  },
+  "lists_map": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "LIST": [
+     "Array"
+    ],
+    "TO": null
+   },
+   "fields": {
+    "VAR": "variable"
+   }
+  },
+  "lists_maximum_value": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "LIST": [
+     "Array"
+    ],
+    "COMPARE": null
+   },
+   "fields": {
+    "VAR2": "variable",
+    "VAR1": "variable"
+   }
+  },
+  "lists_minimum_value": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "LIST": [
+     "Array"
+    ],
+    "COMPARE": null
+   },
+   "fields": {
+    "VAR2": "variable",
+    "VAR1": "variable"
+   }
+  },
+  "lists_pick_random_item": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "LIST": [
+     "Array"
+    ]
+   },
+   "fields": {}
+  },
+  "lists_position_in": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "ITEM": null,
+    "LIST": [
+     "Array"
+    ]
+   },
+   "fields": {}
+  },
+  "lists_reduce": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "LIST": [
+     "Array"
+    ],
+    "INITANSWER": null,
+    "COMBINE": null
+   },
+   "fields": {
+    "VAR2": "variable",
+    "VAR1": "variable"
+   }
+  },
+  "lists_remove_item": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "LIST": [
+     "Array"
+    ],
+    "INDEX": [
+     "Number"
+    ]
+   },
+   "fields": {}
+  },
+  "lists_replace_item": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "LIST": [
+     "Array"
+    ],
+    "NUM": [
+     "Number"
+    ],
+    "ITEM": null
+   },
+   "fields": {}
+  },
+  "lists_reverse": {
+   "kind": "value",
+   "output": [
+    "Array",
+    "String"
+   ],
+   "inputs": {
+    "LIST": [
+     "Array"
+    ]
+   },
+   "fields": {}
+  },
+  "lists_select_item": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "LIST": [
+     "Array"
+    ],
+    "NUM": [
+     "Number"
+    ]
+   },
+   "fields": {}
+  },
+  "lists_slice": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "LIST": [
+     "Array"
+    ],
+    "INDEX1": [
+     "Number"
+    ],
+    "INDEX2": [
+     "Number"
+    ]
+   },
+   "fields": {}
+  },
+  "lists_sort": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "LIST": [
+     "Array"
+    ]
+   },
+   "fields": {}
+  },
+  "lists_sort_comparator": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "LIST": [
+     "Array"
+    ],
+    "COMPARE": null
+   },
+   "fields": {
+    "VAR2": "variable",
+    "VAR1": "variable"
+   }
+  },
+  "lists_sort_key": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "LIST": [
+     "Array"
+    ],
+    "KEY": null
+   },
+   "fields": {
+    "VAR": "variable"
+   }
+  },
+  "lists_to_csv_row": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "LIST": [
+     "Array"
+    ]
+   },
+   "fields": {}
+  },
+  "lists_to_csv_table": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "LIST": [
+     "Array"
+    ]
+   },
+   "fields": {}
+  },
+  "local_declaration_expression": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "RETURN": null
+   },
+   "fields": {}
+  },
+  "local_declaration_statement": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "STACK": "statements"
+   },
+   "fields": {}
+  },
+  "logic_boolean": {
+   "kind": "value",
+   "output": [
+    "Boolean",
+    "String"
+   ],
+   "inputs": {},
+   "fields": {
+    "BOOL": [
+     "TRUE",
+     "FALSE"
+    ]
+   }
+  },
+  "logic_compare": {
+   "kind": "value",
+   "output": [
+    "Boolean",
+    "String"
+   ],
+   "inputs": {
+    "A": null,
+    "B": null
+   },
+   "fields": {
+    "OP": [
+     "EQ",
+     "NEQ"
+    ]
+   }
+  },
+  "logic_false": {
+   "kind": "value",
+   "output": [
+    "Boolean",
+    "String"
+   ],
+   "inputs": {},
+   "fields": {
+    "BOOL": [
+     "TRUE",
+     "FALSE"
+    ]
+   }
+  },
+  "logic_negate": {
+   "kind": "value",
+   "output": [
+    "Boolean",
+    "String"
+   ],
+   "inputs": {
+    "BOOL": [
+     "Boolean"
+    ]
+   },
+   "fields": {}
+  },
+  "logic_operation": {
+   "kind": "value",
+   "output": [
+    "Boolean",
+    "String"
+   ],
+   "inputs": {},
+   "fields": {
+    "OP": [
+     "AND",
+     "OR"
+    ]
+   },
+   "repeat": {
+    "prefix": "BOOL",
+    "check": [
+     "Boolean"
+    ]
+   }
+  },
+  "logic_or": {
+   "kind": "value",
+   "output": [
+    "Boolean",
+    "String"
+   ],
+   "inputs": {},
+   "fields": {
+    "OP": [
+     "AND",
+     "OR"
+    ]
+   },
+   "repeat": {
+    "prefix": "BOOL",
+    "check": [
+     "Boolean"
+    ]
+   }
+  },
+  "math_abs": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "NUM": [
+     "Number"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "ROOT",
+     "ABS",
+     "NEG",
+     "LN",
+     "EXP",
+     "ROUND",
+     "CEILING",
+     "FLOOR"
+    ]
+   }
+  },
+  "math_add": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {},
+   "repeat": {
+    "prefix": "NUM",
+    "check": [
+     "Number"
+    ]
+   }
+  },
+  "math_atan2": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "Y": [
+     "Number"
+    ],
+    "X": [
+     "Number"
+    ]
+   },
+   "fields": {}
+  },
+  "math_bitwise": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "OP": [
+     "BITAND",
+     "BITIOR",
+     "BITXOR"
+    ]
+   },
+   "repeat": {
+    "prefix": "NUM",
+    "check": [
+     "Number"
+    ]
+   }
+  },
+  "math_ceiling": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "NUM": [
+     "Number"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "ROOT",
+     "ABS",
+     "NEG",
+     "LN",
+     "EXP",
+     "ROUND",
+     "CEILING",
+     "FLOOR"
+    ]
+   }
+  },
+  "math_compare": {
+   "kind": "value",
+   "output": [
+    "Boolean",
+    "String"
+   ],
+   "inputs": {
+    "A": null,
+    "B": null
+   },
+   "fields": {
+    "OP": [
+     "EQ",
+     "NEQ",
+     "LT",
+     "LTE",
+     "GT",
+     "GTE"
+    ]
+   }
+  },
+  "math_convert_angles": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "NUM": [
+     "Number"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "RADIANS_TO_DEGREES",
+     "DEGREES_TO_RADIANS"
+    ]
+   }
+  },
+  "math_convert_number": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "NUM": null
+   },
+   "fields": {
+    "OP": [
+     "DEC_TO_HEX",
+     "HEX_TO_DEC",
+     "DEC_TO_BIN",
+     "BIN_TO_DEC"
+    ]
+   }
+  },
+  "math_cos": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "NUM": [
+     "Number"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "SIN",
+     "COS",
+     "TAN",
+     "ASIN",
+     "ACOS",
+     "ATAN"
+    ]
+   }
+  },
+  "math_divide": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "DIVIDEND": [
+     "Number"
+    ],
+    "DIVISOR": [
+     "Number"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "MODULO",
+     "REMAINDER",
+     "QUOTIENT"
+    ]
+   }
+  },
+  "math_division": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "A": [
+     "Number"
+    ],
+    "B": [
+     "Number"
+    ]
+   },
+   "fields": {}
+  },
+  "math_floor": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "NUM": [
+     "Number"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "ROOT",
+     "ABS",
+     "NEG",
+     "LN",
+     "EXP",
+     "ROUND",
+     "CEILING",
+     "FLOOR"
+    ]
+   }
+  },
+  "math_format_as_decimal": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "NUM": [
+     "Number"
+    ],
+    "PLACES": [
+     "Number"
+    ]
+   },
+   "fields": {}
+  },
+  "math_is_a_number": {
+   "kind": "value",
+   "output": [
+    "Boolean",
+    "String"
+   ],
+   "inputs": {
+    "NUM": null
+   },
+   "fields": {
+    "OP": [
+     "NUMBER",
+     "BASE10",
+     "HEXADECIMAL",
+     "BINARY"
+    ]
+   }
+  },
+  "math_mode_of_list": {
+   "kind": "value",
+   "output": [
+    "Array",
+    "String"
+   ],
+   "inputs": {
+    "LIST": [
+     "Array"
+    ]
+   },
+   "fields": {}
+  },
+  "math_multiply": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {},
+   "repeat": {
+    "prefix": "NUM",
+    "check": [
+     "Number"
+    ]
+   }
+  },
+  "math_neg": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "NUM": [
+     "Number"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "ROOT",
+     "ABS",
+     "NEG",
+     "LN",
+     "EXP",
+     "ROUND",
+     "CEILING",
+     "FLOOR"
+    ]
+   }
+  },
+  "math_number": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "NUM": "text"
+   }
+  },
+  "math_number_radix": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "NUM": "text",
+    "OP": [
+     "DEC",
+     "BIN",
+     "OCT",
+     "HEX"
+    ]
+   }
+  },
+  "math_on_list": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "OP": [
+     "MIN",
+     "MAX"
+    ]
+   },
+   "repeat": {
+    "prefix": "NUM",
+    "check": [
+     "Number"
+    ]
+   }
+  },
+  "math_on_list2": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "LIST": [
+     "Array"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "AVG",
+     "MIN",
+     "MAX",
+     "GM",
+     "SD",
+     "SE"
+    ]
+   }
+  },
+  "math_power": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "A": [
+     "Number"
+    ],
+    "B": [
+     "Number"
+    ]
+   },
+   "fields": {}
+  },
+  "math_random_float": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {}
+  },
+  "math_random_int": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "FROM": [
+     "Number"
+    ],
+    "TO": [
+     "Number"
+    ]
+   },
+   "fields": {}
+  },
+  "math_random_set_seed": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "NUM": [
+     "Number"
+    ]
+   },
+   "fields": {}
+  },
+  "math_round": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "NUM": [
+     "Number"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "ROOT",
+     "ABS",
+     "NEG",
+     "LN",
+     "EXP",
+     "ROUND",
+     "CEILING",
+     "FLOOR"
+    ]
+   }
+  },
+  "math_single": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "NUM": [
+     "Number"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "ROOT",
+     "ABS",
+     "NEG",
+     "LN",
+     "EXP",
+     "ROUND",
+     "CEILING",
+     "FLOOR"
+    ]
+   }
+  },
+  "math_subtract": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "A": [
+     "Number"
+    ],
+    "B": [
+     "Number"
+    ]
+   },
+   "fields": {}
+  },
+  "math_tan": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "NUM": [
+     "Number"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "SIN",
+     "COS",
+     "TAN",
+     "ASIN",
+     "ACOS",
+     "ATAN"
+    ]
+   }
+  },
+  "math_trig": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "NUM": [
+     "Number"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "SIN",
+     "COS",
+     "TAN",
+     "ASIN",
+     "ACOS",
+     "ATAN"
+    ]
+   }
+  },
+  "matrices_add": {
+   "kind": "value",
+   "output": [
+    "Matrix",
+    "String",
+    "Array"
+   ],
+   "inputs": {},
+   "fields": {},
+   "repeat": {
+    "prefix": "MAT",
+    "check": [
+     "Matrix"
+    ]
+   }
+  },
+  "matrices_create": {
+   "kind": "value",
+   "output": [
+    "Matrix",
+    "String",
+    "Array"
+   ],
+   "inputs": {},
+   "fields": {
+    "COLS": "text",
+    "ROWS": "text"
+   }
+  },
+  "matrices_create_multidim": {
+   "kind": "value",
+   "output": [
+    "Matrix",
+    "String",
+    "Array"
+   ],
+   "inputs": {
+    "DIM": [
+     "Array"
+    ],
+    "INITIAL": [
+     "Number"
+    ]
+   },
+   "fields": {}
+  },
+  "matrices_get_cell": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "MATRIX": [
+     "Matrix"
+    ]
+   },
+   "fields": {},
+   "repeat": {
+    "prefix": "DIM",
+    "check": [
+     "Number"
+    ]
+   }
+  },
+  "matrices_get_column": {
+   "kind": "value",
+   "output": [
+    "Array",
+    "String"
+   ],
+   "inputs": {
+    "MATRIX": [
+     "Matrix"
+    ],
+    "COLUMN": [
+     "Number"
+    ]
+   },
+   "fields": {}
+  },
+  "matrices_get_dims": {
+   "kind": "value",
+   "output": [
+    "Array",
+    "String"
+   ],
+   "inputs": {
+    "MATRIX": [
+     "Matrix"
+    ]
+   },
+   "fields": {}
+  },
+  "matrices_get_row": {
+   "kind": "value",
+   "output": [
+    "Array",
+    "String"
+   ],
+   "inputs": {
+    "MATRIX": [
+     "Matrix"
+    ],
+    "ROW": [
+     "Number"
+    ]
+   },
+   "fields": {}
+  },
+  "matrices_is_matrix": {
+   "kind": "value",
+   "output": [
+    "Boolean",
+    "String"
+   ],
+   "inputs": {
+    "VALUE": null
+   },
+   "fields": {}
+  },
+  "matrices_multiply": {
+   "kind": "value",
+   "output": [
+    "Matrix",
+    "String",
+    "Array"
+   ],
+   "inputs": {},
+   "fields": {},
+   "repeat": {
+    "prefix": "MAT",
+    "check": [
+     "Matrix"
+    ]
+   }
+  },
+  "matrices_operations": {
+   "kind": "value",
+   "output": [
+    "Matrix",
+    "String",
+    "Array"
+   ],
+   "inputs": {
+    "MATRIX": [
+     "Matrix"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "INVERSE",
+     "TRANSPOSE",
+     "ROTATE_LEFT",
+     "ROTATE_RIGHT"
+    ]
+   }
+  },
+  "matrices_power": {
+   "kind": "value",
+   "output": [
+    "Matrix",
+    "String",
+    "Array"
+   ],
+   "inputs": {
+    "A": [
+     "Matrix"
+    ],
+    "B": [
+     "Number"
+    ]
+   },
+   "fields": {}
+  },
+  "matrices_rotate_left": {
+   "kind": "value",
+   "output": [
+    "Matrix",
+    "String",
+    "Array"
+   ],
+   "inputs": {
+    "MATRIX": [
+     "Matrix"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "INVERSE",
+     "TRANSPOSE",
+     "ROTATE_LEFT",
+     "ROTATE_RIGHT"
+    ]
+   }
+  },
+  "matrices_rotate_right": {
+   "kind": "value",
+   "output": [
+    "Matrix",
+    "String",
+    "Array"
+   ],
+   "inputs": {
+    "MATRIX": [
+     "Matrix"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "INVERSE",
+     "TRANSPOSE",
+     "ROTATE_LEFT",
+     "ROTATE_RIGHT"
+    ]
+   }
+  },
+  "matrices_set_cell": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "MATRIX": [
+     "Matrix"
+    ],
+    "VALUE": [
+     "Number"
+    ]
+   },
+   "fields": {},
+   "repeat": {
+    "prefix": "DIM",
+    "check": [
+     "Number"
+    ]
+   }
+  },
+  "matrices_subtract": {
+   "kind": "value",
+   "output": [
+    "Matrix",
+    "String",
+    "Array"
+   ],
+   "inputs": {
+    "A": [
+     "Matrix"
+    ],
+    "B": [
+     "Matrix"
+    ]
+   },
+   "fields": {}
+  },
+  "matrices_transpose": {
+   "kind": "value",
+   "output": [
+    "Matrix",
+    "String",
+    "Array"
+   ],
+   "inputs": {
+    "MATRIX": [
+     "Matrix"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "INVERSE",
+     "TRANSPOSE",
+     "ROTATE_LEFT",
+     "ROTATE_RIGHT"
+    ]
+   }
+  },
+  "obfuscated_text": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "TEXT": "text"
+   }
+  },
+  "pair": {
+   "kind": "value",
+   "output": [
+    "Pair",
+    "String",
+    "Array"
+   ],
+   "inputs": {
+    "KEY": [
+     "Key"
+    ],
+    "VALUE": null
+   },
+   "fields": {}
+  },
+  "procedures_callanonnoreturn": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "PROCEDURE": [
+     "YailProcedure"
+    ]
+   },
+   "fields": {},
+   "repeat": {
+    "prefix": "ARG",
+    "check": null
+   }
+  },
+  "procedures_callanonnoreturn_inputlist": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {
+    "PROCEDURE": [
+     "YailProcedure"
+    ],
+    "INPUTLIST": [
+     "Array"
+    ]
+   },
+   "fields": {}
+  },
+  "procedures_callanonreturn": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "PROCEDURE": [
+     "YailProcedure"
+    ]
+   },
+   "fields": {},
+   "repeat": {
+    "prefix": "ARG",
+    "check": null
+   }
+  },
+  "procedures_callanonreturn_inputlist": {
+   "kind": "value",
+   "output": null,
+   "inputs": {
+    "PROCEDURE": [
+     "YailProcedure"
+    ],
+    "INPUTLIST": [
+     "Array"
+    ]
+   },
+   "fields": {}
+  },
+  "procedures_callnoreturn": {
+   "kind": "statement",
+   "output": null,
+   "inputs": {},
+   "fields": {
+    "PROCNAME": [
+     " "
+    ]
+   }
+  },
+  "procedures_callreturn": {
+   "kind": "value",
+   "output": null,
+   "inputs": {},
+   "fields": {
+    "PROCNAME": [
+     " "
+    ]
+   }
+  },
+  "procedures_defanonnoreturn": {
+   "kind": "value",
+   "output": [
+    "YailProcedure"
+   ],
+   "inputs": {
+    "STACK": "statements"
+   },
+   "fields": {}
+  },
+  "procedures_defanonreturn": {
+   "kind": "value",
+   "output": [
+    "YailProcedure"
+   ],
+   "inputs": {
+    "RETURN": null
+   },
+   "fields": {}
+  },
+  "procedures_defnoreturn": {
+   "kind": "top",
+   "output": null,
+   "inputs": {
+    "STACK": "statements"
+   },
+   "fields": {
+    "NAME": "text"
+   }
+  },
+  "procedures_defreturn": {
+   "kind": "top",
+   "output": null,
+   "inputs": {
+    "RETURN": null
+   },
+   "fields": {
+    "NAME": "text"
+   }
+  },
+  "procedures_getWithDropdown": {
+   "kind": "value",
+   "output": [
+    "YailProcedure"
+   ],
+   "inputs": {},
+   "fields": {
+    "PROCNAME": [
+     " "
+    ]
+   }
+  },
+  "procedures_getWithName": {
+   "kind": "value",
+   "output": [
+    "YailProcedure"
+   ],
+   "inputs": {
+    "PROCEDURENAME": [
+     "String"
+    ]
+   },
+   "fields": {}
+  },
+  "procedures_numArgs": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "PROCEDURE": [
+     "YailProcedure"
+    ]
+   },
+   "fields": {}
+  },
+  "text": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "TEXT": "text"
+   }
+  },
+  "text_changeCase": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "TEXT": [
+     "String"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "UPCASE",
+     "DOWNCASE",
+     "TITLECASE"
+    ]
+   }
+  },
+  "text_compare": {
+   "kind": "value",
+   "output": [
+    "Boolean",
+    "String"
+   ],
+   "inputs": {
+    "TEXT1": [
+     "String"
+    ],
+    "TEXT2": [
+     "String"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "LT",
+     "EQUAL",
+     "NEQ",
+     "GT"
+    ]
+   }
+  },
+  "text_contains": {
+   "kind": "value",
+   "output": [
+    "Boolean",
+    "String"
+   ],
+   "inputs": {
+    "TEXT": [
+     "String"
+    ],
+    "PIECE": [
+     "String"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "CONTAINS",
+     "CONTAINS_ANY",
+     "CONTAINS_ALL"
+    ]
+   }
+  },
+  "text_isEmpty": {
+   "kind": "value",
+   "output": [
+    "Boolean",
+    "String"
+   ],
+   "inputs": {
+    "VALUE": [
+     "String"
+    ]
+   },
+   "fields": {}
+  },
+  "text_is_string": {
+   "kind": "value",
+   "output": [
+    "Boolean",
+    "String"
+   ],
+   "inputs": {
+    "ITEM": null
+   },
+   "fields": {}
+  },
+  "text_join": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {},
+   "repeat": {
+    "prefix": "ADD",
+    "check": null
+   }
+  },
+  "text_length": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "VALUE": [
+     "String"
+    ]
+   },
+   "fields": {}
+  },
+  "text_multiline_text": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {},
+   "fields": {
+    "TEXT": "text"
+   }
+  },
+  "text_replace_all": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "TEXT": [
+     "String"
+    ],
+    "SEGMENT": [
+     "String"
+    ],
+    "REPLACEMENT": [
+     "String"
+    ]
+   },
+   "fields": {}
+  },
+  "text_replace_mappings": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "MAPPINGS": [
+     "Dictionary"
+    ],
+    "TEXT": [
+     "String"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "LONGEST_STRING_FIRST",
+     "DICTIONARY_ORDER"
+    ]
+   }
+  },
+  "text_reverse": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "VALUE": [
+     "String"
+    ]
+   },
+   "fields": {}
+  },
+  "text_segment": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "TEXT": [
+     "String"
+    ],
+    "START": [
+     "Number"
+    ],
+    "LENGTH": [
+     "Number"
+    ]
+   },
+   "fields": {}
+  },
+  "text_split": {
+   "kind": "value",
+   "output": [
+    "Array",
+    "String"
+   ],
+   "inputs": {
+    "TEXT": [
+     "String"
+    ],
+    "AT": [
+     "String"
+    ]
+   },
+   "fields": {
+    "OP": [
+     "SPLIT",
+     "SPLITATFIRST",
+     "SPLITATANY",
+     "SPLITATFIRSTOFANY"
+    ]
+   }
+  },
+  "text_split_at_spaces": {
+   "kind": "value",
+   "output": [
+    "Array",
+    "String"
+   ],
+   "inputs": {
+    "TEXT": [
+     "String"
+    ]
+   },
+   "fields": {}
+  },
+  "text_starts_at": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "TEXT": [
+     "String"
+    ],
+    "PIECE": [
+     "String"
+    ]
+   },
+   "fields": {}
+  },
+  "text_trim": {
+   "kind": "value",
+   "output": [
+    "Number",
+    "String",
+    "Key"
+   ],
+   "inputs": {
+    "TEXT": [
+     "String"
+    ]
+   },
+   "fields": {}
+  }
+ }
+}

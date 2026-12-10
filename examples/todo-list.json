@@ -1,0 +1,58 @@
+{
+  "title": "待辦清單",
+  "components": [
+    { "op": "set", "name": "Screen1", "properties": { "AlignHorizontal": "center", "BackgroundColor": "#F5F5F5" } },
+    { "op": "add", "type": "HorizontalArrangement", "name": "InputRow", "properties": { "Width": "fill", "AlignVertical": "center" } },
+    { "op": "add", "type": "TextBox", "name": "TaskInput", "parent": "InputRow", "properties": { "Width": "fill", "Hint": "要做什麼？", "Text": "" } },
+    { "op": "add", "type": "Button", "name": "AddButton", "parent": "InputRow", "properties": { "Text": "新增", "BackgroundColor": "#1976D2", "TextColor": "#FFFFFF" } },
+    { "op": "add", "type": "Label", "name": "CountLabel", "properties": { "Width": "fill", "FontSize": 16 } },
+    { "op": "add", "type": "ListView", "name": "TaskList", "properties": { "Width": "fill", "Height": "fill", "BackgroundColor": "#FFFFFF", "TextColor": "#212121", "ElementColor": "#FFFFFF" } },
+    { "op": "add", "type": "Button", "name": "ClearButton", "properties": { "Text": "全部清空", "Width": "fill" } },
+    { "op": "add", "type": "TinyDB", "name": "Store", "properties": { "Namespace": "TodoList" } },
+    { "op": "add", "type": "Notifier", "name": "Dialogs" }
+  ],
+  "blocks": [
+    { "global": "tasks", "value": [] },
+    { "global": "selected", "value": 0 },
+    { "procedure": "refresh", "do": [
+      { "call": "Store.StoreValue", "args": ["tasks", { "var": "global tasks" }] },
+      { "set": "TaskList.Elements", "to": { "var": "global tasks" } },
+      { "set": "CountLabel.Text", "to": { "block": "text_join", "items": ["共 ", { "block": "lists_length", "inputs": { "LIST": { "var": "global tasks" } } }, " 項，點一下一項即可完成"] } }
+    ] },
+    { "event": "Screen1.Initialize", "do": [
+      { "setVar": "global tasks", "to": { "call": "Store.GetValue", "args": ["tasks", []] } },
+      { "callProcedure": "refresh" }
+    ] },
+    { "event": "AddButton.Click", "do": [
+      { "local": { "task": { "block": "text_trim", "inputs": { "TEXT": { "get": "TaskInput.Text" } } } }, "do": [
+        { "if": { "block": "text_isEmpty", "inputs": { "VALUE": { "var": "task" } } },
+          "then": [{ "call": "Dialogs.ShowAlert", "args": ["請先輸入內容"] }],
+          "else": [
+            { "block": "lists_add_items", "inputs": { "LIST": { "var": "global tasks" } }, "items": [{ "var": "task" }] },
+            { "set": "TaskInput.Text", "to": "" },
+            { "call": "TaskInput.HideKeyboard" },
+            { "callProcedure": "refresh" }
+          ] }
+      ] }
+    ] },
+    { "event": "TaskList.AfterPicking", "do": [
+      { "setVar": "global selected", "to": { "get": "TaskList.SelectionIndex" } },
+      { "call": "Dialogs.ShowChooseDialog", "args": [{ "get": "TaskList.Selection" }, "完成這一項？", "完成", "取消", false] }
+    ] },
+    { "event": "ClearButton.Click", "do": [
+      { "setVar": "global selected", "to": 0 },
+      { "call": "Dialogs.ShowChooseDialog", "args": ["所有待辦都會被刪除。", "全部清空？", "清空", "取消", false] }
+    ] },
+    { "event": "Dialogs.AfterChoosing", "do": [
+      { "if": { "block": "text_compare", "fields": { "OP": "EQUAL" }, "inputs": { "TEXT1": { "var": "choice" }, "TEXT2": "完成" } },
+        "then": [
+          { "block": "lists_remove_item", "inputs": { "LIST": { "var": "global tasks" }, "INDEX": { "var": "global selected" } } },
+          { "callProcedure": "refresh" }
+        ],
+        "elseIf": [{
+          "if": { "block": "text_compare", "fields": { "OP": "EQUAL" }, "inputs": { "TEXT1": { "var": "choice" }, "TEXT2": "清空" } },
+          "then": [{ "setVar": "global tasks", "to": [] }, { "callProcedure": "refresh" }]
+        }] }
+    ] }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "name": "appinventor-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for creating, editing, building and testing MIT App Inventor 2 apps",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PW-Chiu/app-inventor-2-mcp.git"
+  },
+  "homepage": "https://github.com/PW-Chiu/app-inventor-2-mcp#readme",
+  "bugs": "https://github.com/PW-Chiu/app-inventor-2-mcp/issues",
+  "type": "module",
+  "bin": {
+    "appinventor-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "NOTICE",
+    "README.zh-CN.md"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "prepare": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "app-inventor",
+    "appinventor",
+    "blockly",
+    "aia"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@xmldom/xmldom": "^0.9.12",
+    "fflate": "^0.8.4",
+    "playwright-core": "^1.65.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "acorn": "^8.19.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

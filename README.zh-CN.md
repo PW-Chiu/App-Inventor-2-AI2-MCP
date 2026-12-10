@@ -1,0 +1,206 @@
+# App Inventor 2 MCP
+
+用对话的方式，让 AI 助手帮你做 [MIT App Inventor 2](https://appinventor.mit.edu/) 应用：它会设计画面、在你自己的 App Inventor 账号里拼积木，再到 Android 模拟器里测试。[English](README.md)
+
+**状态：早期开发中。** 已在 Windows 11、Claude Code 和雷电模拟器 9 上实测。本项目与 MIT 无关。
+
+## 功能
+
+- **创建和修改应用**：Screen、组件、积木和素材都可以，直接改账号里的项目或 `.aia` 文件。
+- **看得到过程**：组件和积木会在 App Inventor 窗口里逐个出现，大多不需要刷新页面。
+- **画面更好看**：内置设计指南，并自动检查配色、字级、留白和按钮。
+- **在模拟器里测试**：自动连接 MIT AI2 Companion，然后读取画面、点按、输入和滑动。
+- **寻找扩展**：搜索 MIT 官方清单和 App Inventor 社区里的免费扩展。
+- **构建安装包**：APK 和 AAB。
+- **可以撤销**：每次修改前自动备份，删除或覆盖前会先询问。
+
+## 支持的 AI 客户端
+
+| 客户端 | 状态 |
+|---|---|
+| Claude Code | 已实测 |
+| Codex（CLI、IDE 扩展、桌面版） | 它支持本机 MCP，理论上可用，尚未实测 |
+| 其他支持本机（stdio）MCP 的客户端 | 理论上可用，尚未实测 |
+
+## 支持的模拟器
+
+| 模拟器 | 状态 | 自动输入文字 |
+|---|---|---|
+| 雷电模拟器 9（LDPlayer） | 已实测 | 任何语言 |
+| 夜神（NoxPlayer） | 尚未实测 | 英文字母、数字和常用符号 |
+| 蓝叠（BlueStacks） | 尚未实测 | 英文字母、数字和常用符号 |
+| MuMu | 尚未实测 | 英文字母、数字和常用符号 |
+| 逍遥（MEmu） | 尚未实测 | 英文字母、数字和常用符号 |
+| Android Studio 模拟器 | 尚未实测 | 英文字母、数字和常用符号 |
+
+在 Windows 上会自动找到正在运行的模拟器。如果你试了尚未实测的模拟器，欢迎开 issue 告诉我们结果。
+
+## 安装步骤
+
+### 1. 先装好这些
+
+- [Node.js](https://nodejs.org/) 20.11 或更高版本
+- [Git](https://git-scm.com/)
+- [Google Chrome](https://www.google.com/chrome/)
+- [Claude Code](https://claude.com/claude-code)，或上表中的其他客户端
+- 要测试应用时：上表中的任一模拟器，并在里面安装 MIT AI2 Companion
+
+### 2. 下载本项目
+
+```
+git clone https://github.com/PW-Chiu/app-inventor-2-mcp.git
+cd app-inventor-2-mcp
+npm install
+```
+
+`npm install` 会顺便完成构建。请保留这个文件夹，AI 客户端会从这里运行程序。
+
+### 3. 加入 AI 客户端
+
+把 `C:/路径` 换成你的文件夹所在位置。
+
+**Claude Code**
+
+```
+claude mcp add --scope user appinventor -- node C:/路径/app-inventor-2-mcp/dist/index.js
+```
+
+**Codex**（尚未实测）：在 `~/.codex/config.toml` 中加入以下内容。时间限制要调长，因为构建应用或等你登录会超过预设的 60 秒。
+
+```toml
+[mcp_servers.appinventor]
+command = "node"
+args = ["C:/路径/app-inventor-2-mcp/dist/index.js"]
+startup_timeout_sec = 30
+tool_timeout_sec = 900
+```
+
+**其他客户端**通常用 JSON 配置：
+
+```json
+{
+  "mcpServers": {
+    "appinventor": { "command": "node", "args": ["C:/路径/app-inventor-2-mcp/dist/index.js"] }
+  }
+}
+```
+
+### 4. 准备模拟器
+
+启动模拟器，打开 ADB 调试（雷电模拟器：设置 > 其他设置），并在里面安装 MIT AI2 Companion。
+
+### 5. 开始使用
+
+开一个**新**对话，因为已经打开的对话不会加载新的 MCP。在 Claude Code 中输入 `/mcp`，`appinventor` 应显示为已连接。然后直接说你想要什么：
+
+> 用 App Inventor 帮我做一个待办清单，再到模拟器里测试一下。
+
+第一次使用时会打开一个独立的 Chrome 窗口，请自己在里面登录 App Inventor，AI 助手不会接触你的密码。
+
+### 更新
+
+先关闭正在使用它的对话，再到文件夹中运行：
+
+```
+git pull
+npm install
+```
+
+## 工具
+
+| 类别 | 工具 |
+|---|---|
+| 项目 | `create_project` `inspect_project` `validate_project` `add_screen` `delete_screen` |
+| 界面 | `design_guide` `edit_components` `describe_component` |
+| 积木 | `block_guide` `describe_blocks` `read_blocks` `edit_blocks` |
+| 素材 | `add_asset` `delete_asset` |
+| 扩展 | `find_extension` `read_extension` `add_extension` |
+| 网站 | `connect_app_inventor` `list_projects` `open_project` `upload_project` `download_project` `build_project` |
+| 模拟器 | `list_devices` `run_app` `connect_companion` `app_screen` `app_action` |
+| 备份 | `list_backups` `restore_backup` |
+
+积木用简洁的 JSON 表示，例如：
+
+```json
+{ "event": "Button1.Click", "do": [{ "set": "Label1.Text", "to": "你好" }] }
+```
+
+完整应用的输入示例见 [examples/todo-list.json](examples/todo-list.json)。
+
+保存之前会检查组件名称、属性、方法、变量和插槽类型。JSON 无法表示的积木会保留为原始 Blockly XML。
+
+## 设计
+
+AI 助手设计画面之前会先读 `design_guide`：五套文字清晰的配色、字级、留白、按钮、列表、空白状态和动画的做法，全部针对 App Inventor 组件能做到的范围整理。每次修改画面后，`edit_components` 还会自动指出看不清的文字、太小的按钮、默认的灰色按钮、过多的字级和贴边的内容。应用里的中文默认使用繁体，想要简体时说一声即可。你自己的要求永远优先。
+
+## 扩展
+
+预设组件做不到的功能，AI 助手可以上网找扩展。`find_extension` 会搜索 MIT 官方清单和 App Inventor 社区的 Extensions 分类；除非你要求，否则不列出付费扩展。清单会在你的电脑上保留一周。
+
+- MIT 和 GitHub 上的文件，在你同意后自动下载并加入。同意前会告诉你来源，以及扩展要求的 Android 权限。
+- 社区帖子里的附件只有登录会员才能下载，请自己下载，之后由 AI 助手加入项目。
+- 扩展是第三方写的程序，没有人检查过。请只使用你信任的作者，并遵守其授权条款。
+
+## 连接网站
+
+```
+AI 客户端（例如 Claude） <-- MCP --> appinventor-mcp <-- 本机调试端口 --> 打开 App Inventor 的 Chrome 窗口
+                                                    <-- adb --> Android 模拟器
+```
+
+AI 客户端会在你的电脑上启动这个服务器程序，不需要任何浏览器扩展。
+
+`connect_app_inventor` 会用 `~/.appinventor-mcp` 里的独立配置打开 Chrome，与日常浏览器分开。第一次需要在那里手动登录。服务器不会接触你的密码，也只在工具运行时才连接这个窗口。
+
+编辑账号里的项目时，AI 助手用同一组工具，只是把文件路径换成 `project:<id>`。组件和积木会在 Chrome 窗口中逐个出现，并有光标示意正在做什么；工具会返回 App Inventor 自己报告的错误和警告。
+
+- 修改组件和积木时不刷新页面。完成后会把保存的项目与预期结果比对，不一致就改为上传文件并刷新。添加 Screen、素材或扩展，以及删除 Screen 或素材时，仍会刷新。
+- 这些项目的备份放在 `~/.appinventor-mcp/projects/.appinventor-backups`。
+- 没有指定文件时，构建好的应用保存在 `~/.appinventor-mcp/builds`。MIT 的构建服务器偶尔会随机出错，遇到这种特定错误会自动重试。
+- App Inventor 闲置约两小时后登录会过期，这时会自动刷新页面；只有页面要求登录时才需要你处理。
+- 扩展只能添加，不能移除；请在 App Inventor 中移除。
+- 这里用的是 App Inventor 的内部网页接口，可能随时变动。
+- App Inventor 只保存最近打开的窗口中的修改。用过这个窗口后，在其他浏览器继续编辑前请先刷新 App Inventor。
+- 窗口打开期间，电脑上的其他程序可能通过本机调试端口控制它，用完请关闭。
+- Chrome 不在默认位置时设置 `CHROME_PATH`；使用其他 App Inventor 服务器时设置 `APPINVENTOR_URL`。
+
+## 模拟器
+
+启动模拟器并打开 ADB 调试（雷电模拟器：设置 > 其他设置）。AI 助手会连接 AI Companion，然后读取画面、点按、输入和滑动。如果你要的是安装包，`run_app` 会安装并启动构建好的 `.apk`。
+
+- 只会读取和操作由它启动的应用，以及 Android 自己的对话框（例如权限请求）。
+- 在 Windows 上会自动找到正在运行的雷电、夜神、BlueStacks（蓝叠）、MuMu、逍遥和 Android Studio 模拟器。目前只实测过雷电，其他模拟器若有问题请回报。如果找不到你的模拟器，请用 `adb connect` 连接它的地址。
+- 启动应用时会切换到模拟器窗口一次（仅限 Windows）。它不会被钉在最上面：点其他窗口，它就会退到后面。
+- 测试项目时使用 MIT 的 AI Companion，请先在模拟器中安装 MIT AI2 Companion。`connect_companion` 会从 Chrome 窗口取得六位代码，并输入到模拟器。连线期间，对组件和积木的修改会自动出现在应用里；会刷新页面的修改会中断连线，重新连接即可。使用 `byHand` 时只显示代码，供你在自己的手机上输入。
+- 在雷电模拟器中可以输入中文等任何语言；其他模拟器只能输入英文字母、数字和常用符号。
+- 输入框有焦点时，读取画面可能会把焦点移到别处。
+- 找不到 `adb` 时设置 `ADB_PATH`。默认拒绝操作真实手机，除非设置 `APPINVENTOR_ALLOW_PHONE=1`。
+
+## 安全
+
+- 每次修改都会把之前的状态存到同目录的 `.appinventor-backups`。每个项目只留一份备份，新的会覆盖旧的，因此只能撤销最近一次修改。
+- 一批操作要么全部保存，要么完全不保存。
+- 删除 Screen 或素材、覆盖项目、素材、扩展或构建好的应用、还原备份都需要同意。支持 MCP elicitation 的客户端会直接询问用户；其他客户端由模型传入 `confirm: true`，因此请保留工具审批。
+
+## 限制
+
+- 组件和积木数据来自 App Inventor v207a，更新的组件要重新生成数据后才能识别。
+- 它只操作 App Inventor 和模拟器，不包括其他网站。例如使用 Spreadsheet 组件时，建立 Google 试算表、启用 Google Sheets API、建立服务账号密钥、把试算表共享给该账号，都需要你自己完成，或借助 AI 客户端自带的浏览器工具。密钥文件会成为项目以及所构建应用的一部分，请不要把它们分享给别人。
+- `validate_project` 能找出常见错误，但项目能否加载和构建，以 App Inventor 为准。
+- 很久以前保存的项目，请先在 App Inventor 中打开并保存一次再编辑。
+
+## 开发
+
+```
+npm run typecheck
+npm test
+```
+
+更新数据时，先取得 `mit-cml/appinventor-sources` 的某个发布版本，再运行：
+
+```
+node scripts/generate-blocks.mjs <源码目录>
+node scripts/generate-components.mjs <源码目录> <版本>
+```
+
+采用 MIT 许可证。第三方内容见 [NOTICE](NOTICE)。

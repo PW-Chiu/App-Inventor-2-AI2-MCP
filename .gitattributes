@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.aia binary
+*.aix binary
+test/fixtures/** -text
