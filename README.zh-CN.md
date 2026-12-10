@@ -18,9 +18,13 @@
 
 | 客户端 | 状态 |
 |---|---|
-| Claude Code | 已实测 |
+| Claude 桌面版的 Code | 已实测 |
+| Claude 桌面版的一般对话 | 理论上可用，尚未实测 |
+| Claude 桌面版的 Cowork | 在自己电脑上执行时理论上可用，云端执行时不行；尚未实测 |
+| 终端机的 Claude Code | 理论上可用，尚未实测 |
 | Codex（CLI、IDE 扩展、桌面版） | 它支持本机 MCP，理论上可用，尚未实测 |
 | 其他支持本机（stdio）MCP 的客户端 | 理论上可用，尚未实测 |
+| 浏览器里的 claude.ai、手机 App | 不行，它们连不到你电脑上的程序 |
 
 ## 支持的模拟器
 
@@ -37,15 +41,19 @@
 
 ## 安装步骤
 
+只需要做一次。之后在任何对话里都能使用，不用打开本项目的文件夹。
+
 ### 1. 先装好这些
 
 - [Node.js](https://nodejs.org/) 20.11 或更高版本
 - [Git](https://git-scm.com/)
 - [Google Chrome](https://www.google.com/chrome/)
-- [Claude Code](https://claude.com/claude-code)，或上表中的其他客户端
-- 要测试应用时：上表中的任一模拟器，并在里面安装 MIT AI2 Companion
+- [Claude 桌面版](https://claude.com/download)，或上表中的其他客户端
+- 要测试应用时：上表中的任一模拟器
 
 ### 2. 下载本项目
+
+在你想存放的文件夹里打开终端机（Windows 用 PowerShell），依次运行：
 
 ```
 git clone https://github.com/PW-Chiu/app-inventor-2-mcp.git
@@ -53,19 +61,57 @@ cd app-inventor-2-mcp
 npm install
 ```
 
-`npm install` 会顺便完成构建。请保留这个文件夹，AI 客户端会从这里运行程序。
+`npm install` 会顺便完成构建。之后不要删除或搬动这个文件夹，AI 客户端会从这里运行程序。
 
 ### 3. 加入 AI 客户端
 
-把 `C:/路径` 换成你的文件夹所在位置。
+以下例子都要把 `C:/路径` 换成你的文件夹所在位置，斜线保持 `/`。
 
-**Claude Code**
+#### Claude 桌面版
+
+1. 打开「设置」>「开发者」（Developer），点「编辑配置」（Edit Config）。它会显示 `claude_desktop_config.json` 这个文件，用记事本等文字编辑器打开。
+2. 在 `mcpServers` 里加入 `appinventor`。如果文件是空的，贴上全部内容：
+
+   ```json
+   {
+     "mcpServers": {
+       "appinventor": {
+         "command": "node",
+         "args": ["C:/路径/app-inventor-2-mcp/dist/index.js"]
+       }
+     }
+   }
+   ```
+
+   如果文件里已经有内容，请保留原内容，只加入 `"mcpServers"` 这一段，中间用逗号隔开：
+
+   ```json
+   {
+     "preferences": { "...": "原来的内容" },
+     "mcpServers": {
+       "appinventor": {
+         "command": "node",
+         "args": ["C:/路径/app-inventor-2-mcp/dist/index.js"]
+       }
+     }
+   }
+   ```
+
+3. 保存文件，然后完全退出 Claude。只关窗口不够：在 Windows 上，请到任务栏右下角的 Claude 图标上按右键退出。然后重新打开 Claude。
+
+设置里没有「开发者」？请确认用的是桌面版而不是浏览器，并且已更新到最新版本。也可以自己打开那个文件：Windows 通常在 `%APPDATA%\Claude\claude_desktop_config.json`，macOS 在 `~/Library/Application Support/Claude/claude_desktop_config.json`；有些 Windows 电脑则在 `%LOCALAPPDATA%\Claude-Data` 下的文件夹里。
+
+#### 终端机的 Claude Code
+
+它不会读取桌面版的配置文件，需要另外加一次：
 
 ```
 claude mcp add --scope user appinventor -- node C:/路径/app-inventor-2-mcp/dist/index.js
 ```
 
-**Codex**（尚未实测）：在 `~/.codex/config.toml` 中加入以下内容。时间限制要调长，因为构建应用或等你登录会超过预设的 60 秒。
+#### Codex（尚未实测）
+
+在 `~/.codex/config.toml` 中加入以下内容。时间限制要调长，因为构建应用或等你登录会超过默认的 60 秒。
 
 ```toml
 [mcp_servers.appinventor]
@@ -75,36 +121,56 @@ startup_timeout_sec = 30
 tool_timeout_sec = 900
 ```
 
-**其他客户端**通常用 JSON 配置：
+#### 其他客户端
 
-```json
-{
-  "mcpServers": {
-    "appinventor": { "command": "node", "args": ["C:/路径/app-inventor-2-mcp/dist/index.js"] }
-  }
-}
-```
+大多使用和 Claude 桌面版相同的 JSON。
 
 ### 4. 准备模拟器
 
-启动模拟器，打开 ADB 调试（雷电模拟器：设置 > 其他设置），并在里面安装 MIT AI2 Companion。
+不需要在模拟器里测试应用的话，可以跳过。
+
+1. 启动模拟器，打开 ADB 调试（雷电模拟器：设置 > 其他设置）。
+2. 在模拟器里安装 MIT AI2 Companion，例如从 Play 商店安装。
 
 ### 5. 开始使用
 
-开一个**新**对话，因为已经打开的对话不会加载新的 MCP。在 Claude Code 中输入 `/mcp`，`appinventor` 应显示为已连接。然后直接说你想要什么：
+开一个**新**对话，说：
+
+> 列出我的 App Inventor 项目。
+
+不需要手动启动或开启 MCP。Claude 询问是否允许使用工具时，选择允许。接着会打开一个独立的 Chrome 窗口，第一次请自己在里面登录 App Inventor，AI 助手不会接触你的密码。看到自己的项目就表示成功了，之后直接说你想要什么：
 
 > 用 App Inventor 帮我做一个待办清单，再到模拟器里测试一下。
 
-第一次使用时会打开一个独立的 Chrome 窗口，请自己在里面登录 App Inventor，AI 助手不会接触你的密码。
+### 让 Claude Code 帮你安装
 
-### 更新
+装在自己电脑上的 Claude Code 可以代做第 2 和第 3 步。把这段贴给它：
 
-先关闭正在使用它的对话，再到文件夹中运行：
+```
+请照 README 的步骤帮我安装这个 MCP，并设定成在任何文件夹都能使用：
+https://github.com/PW-Chiu/app-inventor-2-mcp
+如果缺少 Node.js、Git 或 Chrome，请先告诉我。
+```
+
+### 遇到问题时
+
+| 问题 | 处理方法 |
+|---|---|
+| Claude 说没有这个工具 | 完全退出 Claude 再打开，并开一个新对话。在一般对话里，按「+」到「连接器」（Connectors）看 `appinventor` 是否已开启；在终端机里输入 `/mcp` 查看。 |
+| MCP 无法启动 | 检查配置里的路径，那里必须有 `dist/index.js` 这个文件；没有的话，在文件夹里重新运行 `npm install`。如果找不到 `node`，请写完整路径，例如 `C:/Program Files/nodejs/node.exe`。 |
+| Claude 提示配置文件有错误 | 通常是 `claude_desktop_config.json` 少了逗号或括号。 |
+| 找不到模拟器 | 先启动模拟器再提出要求，并确认已打开 ADB 调试。 |
+
+### 更新和移除
+
+更新时先退出 AI 客户端，再到文件夹中运行：
 
 ```
 git pull
 npm install
 ```
+
+移除时，先删掉配置里的 `appinventor`，再删除文件夹。保存登录状态的 Chrome 配置、备份和构建好的应用放在用户文件夹的 `.appinventor-mcp` 里，不再需要时也可以删除。
 
 ## 工具
 

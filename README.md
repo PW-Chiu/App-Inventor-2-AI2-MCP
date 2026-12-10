@@ -18,9 +18,13 @@ Build [MIT App Inventor 2](https://appinventor.mit.edu/) apps by talking to an A
 
 | Client | Status |
 |---|---|
-| Claude Code | Tested |
+| Claude desktop app, Code tab | Tested |
+| Claude desktop app, Chat | Should work. Not tested yet |
+| Claude desktop app, Cowork | Should work in sessions that run on your computer, not in cloud sessions. Not tested yet |
+| Claude Code in the terminal | Should work. Not tested yet |
 | Codex (CLI, IDE extension, desktop app) | Should work, since it supports local MCP servers. Not tested yet |
 | Other clients with local (stdio) MCP servers | Should work. Not tested yet |
+| claude.ai in the browser, phone apps | Not possible: they cannot reach programs on your computer |
 
 ## Supported emulators
 
@@ -37,15 +41,19 @@ Running emulators are found automatically on Windows. If you try one that is not
 
 ## Installation
 
+You do this once. Afterwards you can use it in any conversation, without opening the folder of this project.
+
 ### 1. Install what you need
 
 - [Node.js](https://nodejs.org/) 20.11 or later
 - [Git](https://git-scm.com/)
 - [Google Chrome](https://www.google.com/chrome/)
-- [Claude Code](https://claude.com/claude-code), or another client from the list above
-- To test apps: one of the emulators above, with MIT AI2 Companion installed in it
+- The [Claude desktop app](https://claude.com/download), or another client from the list above
+- To test apps: one of the emulators above
 
 ### 2. Download this project
+
+Open a terminal (on Windows: PowerShell) in the folder where you want to keep it, and run these commands one after another:
 
 ```
 git clone https://github.com/PW-Chiu/app-inventor-2-mcp.git
@@ -53,19 +61,57 @@ cd app-inventor-2-mcp
 npm install
 ```
 
-`npm install` also builds it. Keep the folder: the AI client runs the program from there.
+`npm install` also builds it. Do not delete or move the folder afterwards: the AI client runs the program from there.
 
 ### 3. Add it to your AI client
 
-Replace `C:/path/to` with the place of your folder.
+In all examples, replace `C:/path/to` with the place of your folder, and keep the forward slashes.
 
-**Claude Code**
+#### Claude desktop app
+
+1. Open Settings > Developer and click Edit Config. This shows the file `claude_desktop_config.json`; open it in a text editor.
+2. Add `appinventor` under `mcpServers`. If the file is empty, paste all of this:
+
+   ```json
+   {
+     "mcpServers": {
+       "appinventor": {
+         "command": "node",
+         "args": ["C:/path/to/app-inventor-2-mcp/dist/index.js"]
+       }
+     }
+   }
+   ```
+
+   If the file already has content, keep it and add only the `"mcpServers"` part, separated by a comma:
+
+   ```json
+   {
+     "preferences": { "...": "what was there before" },
+     "mcpServers": {
+       "appinventor": {
+         "command": "node",
+         "args": ["C:/path/to/app-inventor-2-mcp/dist/index.js"]
+       }
+     }
+   }
+   ```
+
+3. Save the file and quit Claude completely. Closing the window is not enough: on Windows, right-click the Claude icon at the bottom right of the taskbar and quit there. Then open Claude again.
+
+No Developer page in the settings? Make sure that you are in the desktop app and not in the browser, and that it is up to date. You can also open the file yourself. It is usually `%APPDATA%\Claude\claude_desktop_config.json` on Windows and `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS; on some Windows computers it is in a folder below `%LOCALAPPDATA%\Claude-Data`.
+
+#### Claude Code in the terminal
+
+It does not read the file of the desktop app, so add the server there too:
 
 ```
 claude mcp add --scope user appinventor -- node C:/path/to/app-inventor-2-mcp/dist/index.js
 ```
 
-**Codex** (not tested yet): add this to `~/.codex/config.toml`. The longer time limit matters, because building an app or waiting for you to sign in takes more than the usual 60 seconds.
+#### Codex (not tested yet)
+
+Add this to `~/.codex/config.toml`. The longer time limit matters, because building an app or waiting for you to sign in takes more than the usual 60 seconds.
 
 ```toml
 [mcp_servers.appinventor]
@@ -75,36 +121,56 @@ startup_timeout_sec = 30
 tool_timeout_sec = 900
 ```
 
-**Other clients** usually take JSON:
+#### Other clients
 
-```json
-{
-  "mcpServers": {
-    "appinventor": { "command": "node", "args": ["C:/path/to/app-inventor-2-mcp/dist/index.js"] }
-  }
-}
-```
+Most take the same JSON as the Claude desktop app.
 
 ### 4. Prepare the emulator
 
-Start it, turn on ADB debugging (LDPlayer: Settings > Other settings), and install MIT AI2 Companion in it.
+You can skip this if you do not want to test apps in an emulator.
+
+1. Start the emulator and turn on ADB debugging (LDPlayer: Settings > Other settings).
+2. Install MIT AI2 Companion in it, for example from the Play Store.
 
 ### 5. Start
 
-Open a **new** conversation, because running ones do not pick up new servers. In Claude Code, type `/mcp`: `appinventor` should be listed as connected. Then say what you want:
+Open a **new** conversation and say:
+
+> List my App Inventor projects.
+
+You do not have to start the server or switch it on. Allow the tool if Claude asks. A separate Chrome window opens; the first time, sign in to App Inventor there yourself. The assistant never handles your password. If you see your projects, everything works, and you can say what you want:
 
 > Make a to-do list app in App Inventor and test it in the emulator.
 
-The first time, a separate Chrome window opens. Sign in to App Inventor there yourself; the assistant never handles your password.
+### Let Claude Code install it
 
-### Updating
+Claude Code on your computer can do steps 2 and 3 for you. Paste this:
 
-Close the conversations that use it, then run this in the folder:
+```
+Install this MCP server by following its README, and add it so that I can use it in every folder:
+https://github.com/PW-Chiu/app-inventor-2-mcp
+Tell me first if Node.js, Git or Chrome is missing.
+```
+
+### If it does not work
+
+| Problem | What to do |
+|---|---|
+| Claude says it has no such tool | Quit Claude completely, open it again and start a new conversation. In Chat, click + and look under Connectors whether `appinventor` is switched on; in the terminal, type `/mcp`. |
+| The server does not start | Check the path in the configuration: the file `dist/index.js` must exist there. If it does not, run `npm install` in the folder again. If `node` is not found, write its full path, such as `C:/Program Files/nodejs/node.exe`. |
+| Claude reports a faulty configuration | Usually a comma or a bracket is missing in `claude_desktop_config.json`. |
+| The emulator is not found | Start it before you ask, and check that ADB debugging is on. |
+
+### Updating and removing
+
+To update, quit the AI client, then run this in the folder:
 
 ```
 git pull
 npm install
 ```
+
+To remove it, delete the `appinventor` entry from the configuration, then the folder. The Chrome profile with your sign-in, backups and built apps are in `.appinventor-mcp` in your home folder; delete that too if you no longer need them.
 
 ## Tools
 
