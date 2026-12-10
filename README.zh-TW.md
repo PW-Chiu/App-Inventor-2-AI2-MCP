@@ -6,9 +6,9 @@
 
 **狀態：早期開發中。** 已在 Windows 11、Claude Code 和雷電模擬器 9 上實測。本專案與 MIT 無關。
 
-[![錄影預覽：在 App Inventor 裡加入元件、拼積木，再到模擬器裡滑卡片](docs/demo.gif)](docs/demo.mp4)
+![錄影：在 App Inventor 裡加入元件、拼積木，再到模擬器裡滑卡片](docs/demo.gif)
 
-[看完整錄影](docs/demo.mp4)（1 分 46 秒）：從開啟 App Inventor，到做出一個滑卡交友 App 並在模擬器裡測試。影片經過剪輯和加速，部分片段調整過順序，個人資訊已遮蔽，App 裡的人物都是虛構的。
+從開啟 App Inventor，到做出一個滑卡交友 App 並在模擬器裡測試，全長 1 分 46 秒。[下載高畫質影片](https://github.com/PW-Chiu/app-inventor-2-mcp/raw/main/docs/demo.mp4)。影片經過剪輯和加速，部分片段調整過順序，個人資訊已遮蔽，App 裡的人物都是虛構的。
 
 ## 功能
 
