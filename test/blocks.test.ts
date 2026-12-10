@@ -81,7 +81,7 @@ describe('notation', () => {
 
   it.each<[string, Json]>([
     ['if / elseIf / else', inClick({ if: true, then: [{ block: 'controls_break' }], elseIf: [{ if: false, then: [] }], else: [] })],
-    ['locals and text', inClick({ local: { a: 1, b: '中文 <&> "引号"' }, do: [{ setVar: 'a', to: { var: 'b' } }] })],
+    ['locals and text', inClick({ local: { a: 1, b: '中文 <&> "引號"' }, do: [{ setVar: 'a', to: { var: 'b' } }] })],
     ['multi-line text', inClick({ set: 'Label1.Text', to: 'one\ntwo' })],
     ['clock units', inClick({ set: 'Label1.Text', to: { call: 'Clock1.FormatDate', args: [{ call: 'Clock1.AddDays', args: [{ call: 'Clock1.Now' }, 1] }, 'yyyy'] } })],
     ['generic blocks', { anyEvent: 'Button.Click', do: [{ setAny: 'Button.Text', of: { var: 'component' }, to: { getAny: 'Button.Text', of: { component: 'Button1' } } }] }],

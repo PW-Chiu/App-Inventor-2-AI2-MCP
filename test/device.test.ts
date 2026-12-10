@@ -77,8 +77,8 @@ it('types any language through the matching LDPlayer instance', async () => {
     devices = `emulator-5554 device\n${device} device`;
     await d.run('x.apk', device);
     sent = [];
-    await d.act([{ op: 'type', text: '买 "牛奶"' }, { op: 'type', text: '100%s' }], device);
-    expect(sent).toEqual(['action --index 1 --key call.input --value 买 "牛奶"', 'action --index 1 --key call.input --value 100%s']);
+    await d.act([{ op: 'type', text: '買 "牛奶"' }, { op: 'type', text: '100%s' }], device);
+    expect(sent).toEqual(['action --index 1 --key call.input --value 買 "牛奶"', 'action --index 1 --key call.input --value 100%s']);
   }
   devices = 'emulator-5554 device\nemulator-5556 device';
   await d.run('x.apk', 'emulator-5556');

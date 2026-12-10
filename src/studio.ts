@@ -5,13 +5,12 @@ import { chromium, type Browser } from 'playwright-core';
 import { findChrome } from './browser.js';
 import { type Art, type Sample, type StyleName, STYLES, drawArt, exampleHtml, styleNames } from './styles.js';
 
-export const LANGUAGES = ['en', 'zh-TW', 'zh-CN'] as const;
+export const LANGUAGES = ['en', 'zh-TW'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 const WORDS = {
   en: { title: 'Choose a look for your app', hint: 'Click the one you like. Colours and texts can still be changed later.', random: 'Surprise me' },
   'zh-TW': { title: '選一個喜歡的風格', hint: '點一下喜歡的畫面。之後還可以再改顏色和文字。', random: '隨機選一個' },
-  'zh-CN': { title: '选一个喜欢的风格', hint: '点一下喜欢的画面。之后还可以再改颜色和文字。', random: '随机选一个' },
 } as const;
 
 const previewPage = (sample: Sample, language: Language) => {

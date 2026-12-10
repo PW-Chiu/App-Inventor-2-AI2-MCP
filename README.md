@@ -1,6 +1,6 @@
 # App Inventor 2 MCP
 
-Build [MIT App Inventor 2](https://appinventor.mit.edu/) apps by talking to an AI assistant. It designs the screens, puts the blocks together in your own App Inventor account, and tests the app in an Android emulator. [中文说明](README.zh-CN.md)
+Build [MIT App Inventor 2](https://appinventor.mit.edu/) apps by talking to an AI assistant. It designs the screens, puts the blocks together in your own App Inventor account, and tests the app in an Android emulator. [繁體中文說明](README.zh-TW.md)
 
 **Status: early development.** Tested on Windows 11 with Claude Code and LDPlayer 9. Not affiliated with MIT.
 
@@ -211,7 +211,7 @@ For a new app, a window opens with previews of your own app in six styles. Click
 - The assistant follows a design guide against the typical look of generated apps: no violet gradients, no emoji as icons, no filler texts, one memorable thing per screen.
 - After every change to a screen, `edit_components` points out texts that are hard to read, emoji used as decoration, buttons that are too small, default grey buttons, too many font sizes and content that touches the edge.
 - The styles are made for phones held upright.
-- Chinese texts in apps are written in Traditional Chinese unless you ask for Simplified. Your own wishes always come first.
+- Chinese texts in apps are written in Traditional Chinese. Your own wishes always come first.
 
 The ideas were inspired by [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky, [unslop-anything](https://github.com/erkamyaman/unslop-anything), [frontend-design](https://github.com/Ilm-Alan/frontend-design) and [Anthropic's skill of the same name](https://github.com/anthropics/skills). The icons are from [Lucide](https://lucide.dev).
 

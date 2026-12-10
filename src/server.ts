@@ -52,7 +52,7 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
       + 'Such edits appear in the Chrome window, and the result contains the errors and warnings App Inventor itself reports. '
       + 'Each edit takes several seconds to be saved, so combine operations into few calls. '
       + 'To test a project from the account, always use connect_companion, which shows it in an Android emulator through MIT\'s AI Companion, and then app_action and app_screen. Without an emulator it shows a QR code for the user\'s own phone; then stop and let the user test. '
-      + 'Write all texts that the app shows in the language the user wants for it. Chinese texts must be in Traditional Chinese (Taiwan usage), also when the conversation is in Simplified Chinese, unless the user asks for Simplified Chinese in the app. '
+      + 'Write all texts that the app shows in the language the user wants for it. Chinese texts must be in Traditional Chinese (Taiwan usage), also when the conversation is in Simplified Chinese. '
       + 'Use build_project and run_app only if the user asks for an installable app (APK).',
   });
 
@@ -211,7 +211,7 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
     inputSchema: {
       sample,
       how: z.enum(['window', 'picture', 'random']).default('window'),
-      language: z.enum(LANGUAGES).default('en').describe('Language the user speaks, for the preview page'),
+      language: z.enum(LANGUAGES).default('en').describe('Language of the preview page: zh-TW for everyone who speaks Chinese'),
     },
     annotations: { readOnlyHint: true },
   }, async (a) => {

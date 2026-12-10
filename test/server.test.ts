@@ -65,9 +65,9 @@ it('replaces and deletes blocks, keeping id and position', async () => {
 it('keeps blocks in step with renamed and deleted components', async () => {
   await call('edit_components', { file, operations: [button('B')] });
   await call('edit_blocks', { file, operations: [onClick('B')] });
-  expect((await call('edit_components', { file, operations: [{ op: 'rename', name: 'B', newName: '按钮' }] })).problems).toEqual([]);
-  expect((await call('read_blocks', { file })).blocks[0].event).toBe('按钮.Click');
-  await expect(call('edit_components', { file, operations: [{ op: 'rename', name: '按钮', newName: 'C' }, { op: 'delete', name: 'C' }] })).rejects.toThrow(/still use C/);
+  expect((await call('edit_components', { file, operations: [{ op: 'rename', name: 'B', newName: '按鈕' }] })).problems).toEqual([]);
+  expect((await call('read_blocks', { file })).blocks[0].event).toBe('按鈕.Click');
+  await expect(call('edit_components', { file, operations: [{ op: 'rename', name: '按鈕', newName: 'C' }, { op: 'delete', name: 'C' }] })).rejects.toThrow(/still use C/);
 });
 
 it('changes nothing when one operation fails', async () => {

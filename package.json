@@ -16,7 +16,7 @@
   "files": [
     "dist",
     "NOTICE",
-    "README.zh-CN.md"
+    "README.zh-TW.md"
   ],
   "engines": {
     "node": ">=20.11"

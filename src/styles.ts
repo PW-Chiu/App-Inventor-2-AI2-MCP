@@ -6,9 +6,9 @@ const ICONS: Record<string, string> = iconData;
 export const iconNames = (): string[] => Object.keys(ICONS);
 
 export interface Style {
-  /** In English, Traditional Chinese and Simplified Chinese. */
-  names: [string, string, string];
-  moods: [string, string, string];
+  /** In English and Traditional Chinese. */
+  names: [string, string];
+  moods: [string, string];
   suits: string;
   background: string; surface: string; text: string; muted: string;
   primary: string; onPrimary: string; soft: string; onSoft: string;
@@ -28,42 +28,42 @@ export interface Style {
 /** Text colours are readable on the colours they are used with; a test checks this. */
 export const STYLES = {
   swiss: {
-    names: ['Swiss', '瑞士極簡', '瑞士极简'], moods: ['Precise, confident, big type', '俐落自信，大字排版', '利落自信，大字排版'],
+    names: ['Swiss', '瑞士極簡'], moods: ['Precise, confident, big type', '俐落自信，大字排版'],
     suits: 'tools, news, portfolios, timetables, finance',
     background: '#FFFFFF', surface: '#FFFFFF', text: '#111111', muted: '#5C5C5C', primary: '#D8001D', onPrimary: '#FFFFFF', soft: '#F0F0F0', onSoft: '#111111', onHero: '#FFFFFF',
     accents: ['#111111', '#D8001D', '#111111'], radius: 0, headingFont: '0', headingSize: 36,
     rules: 'Everything is aligned to one left edge. No boxes, no shadows, no rounded corners: thin black rules separate the rows. One red area per screen. Size contrast does the work, so headings are huge and details small.',
   },
   daylight: {
-    names: ['Daylight', '晨光清新', '晨光清新'], moods: ['Open, hopeful, easy to read', '開闊明亮，好讀好用', '开阔明亮，好读好用'],
+    names: ['Daylight', '晨光清新'], moods: ['Open, hopeful, easy to read', '開闊明亮，好讀好用'],
     suits: 'health, habits, education, weather, travel, everyday tools',
     background: '#F4F7F8', surface: '#FFFFFF', text: '#17262E', muted: '#52636C', primary: '#14597A', onPrimary: '#FFFFFF', soft: '#D9E8EE', onSoft: '#12475F', onHero: '#12303F',
     accents: ['#14597A', '#14597A', '#14597A'], radius: 18, headingFont: '0', headingSize: 28,
     rules: 'A painted sky with one subject at the top, everything below it quiet. Rows that belong together share one white card and are separated by hairlines; never one card per row. Icons are plain lines in the main colour, without coloured tiles.',
   },
   dusk: {
-    names: ['Dusk', '暮色山景', '暮色山景'], moods: ['Quiet, cinematic, for the evening', '靜謐電影感，適合夜晚', '静谧电影感，适合夜晚'],
+    names: ['Dusk', '暮色山景'], moods: ['Quiet, cinematic, for the evening', '靜謐電影感，適合夜晚'],
     suits: 'music, dating, events, games, meditation, stargazing',
     background: '#141B24', surface: '#1E2833', text: '#F6EFE6', muted: '#B4BCC4', primary: '#F0A868', onPrimary: '#2A1707', soft: '#2E3A47', onSoft: '#F3D9BF', onHero: '#FFFFFF',
     accents: ['#F0A868', '#F0A868', '#F0A868'], radius: 18, headingFont: '0', headingSize: 32, dark: true,
     rules: 'One landscape in evening light carries all the colour and fades into the dark ground. Everything else is slate grey with warm white text; the apricot is only for the main button, the current tab and icons. No glow, no violet, no glass.',
   },
   pop: {
-    names: ['Pop', '普普撞色', '波普撞色'], moods: ['Loud, funny, full of energy', '大膽有趣，活力十足', '大胆有趣，活力十足'],
+    names: ['Pop', '普普撞色'], moods: ['Loud, funny, full of energy', '大膽有趣，活力十足'],
     suits: 'children, quizzes, food, school projects, young brands',
     background: '#FFE15A', surface: '#FFFFFF', text: '#141414', muted: '#4A4530', primary: '#FF6B9A', onPrimary: '#141414', soft: '#7ED6FF', onSoft: '#141414', onHero: '#141414',
     accents: ['#7ED6FF', '#FF6B9A', '#8CE99A'], radius: 12, headingFont: '0', headingSize: 32,
     rules: 'Thick black outlines and hard black shadows without blur. Flat strong colours next to each other, black text on all of them. Bold type. Wording may be playful.',
   },
   organic: {
-    names: ['Organic', '自然手感', '自然手感'], moods: ['Calm, earthy, hand-made', '沉靜溫潤，大地色調', '沉静温润，大地色调'],
+    names: ['Organic', '自然手感'], moods: ['Calm, earthy, hand-made', '沉靜溫潤，大地色調'],
     suits: 'plants, food, wellness, travel, journals, small shops',
     background: '#DFE6D2', surface: '#F3F5E9', text: '#233020', muted: '#4D5A46', primary: '#3C5A33', onPrimary: '#FFFFFF', soft: '#C6D4AE', onSoft: '#2A4323', onHero: '#FFFFFF',
     accents: ['#A4532C', '#3C5A33', '#8A6A1F'], radius: 24, headingFont: '2', headingSize: 30,
     rules: 'Landscape shapes and leaf-like cards with two big and two small corners. Serif headings. No pure white areas, no pure black, no bright colours. Generous space, slow and friendly wording.',
   },
   deco: {
-    names: ['Deco', '裝飾藝術', '装饰艺术'], moods: ['Elegant, precious, evening', '典雅奢華，夜色金線', '典雅奢华，夜色金线'],
+    names: ['Deco', '裝飾藝術'], moods: ['Elegant, precious, evening', '典雅奢華，夜色金線'],
     suits: 'restaurants, hotels, jewellery, weddings, culture, premium services',
     background: '#0D211B', surface: '#15302A', text: '#F5EEDF', muted: '#B9C2B3', primary: '#DDBE7F', onPrimary: '#1D1707', soft: '#21463C', onSoft: '#F1DCAD', onHero: '#F5EEDF',
     accents: ['#DDBE7F', '#DDBE7F', '#DDBE7F'], radius: 2, headingFont: '2', headingSize: 30, dark: true,
