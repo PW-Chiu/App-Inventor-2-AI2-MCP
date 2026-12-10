@@ -12,7 +12,10 @@ import { chromium } from 'playwright-core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseWorkspace, serializeWorkspace } from '../src/blocks.js';
 import { AppInventorBrowser } from '../src/browser.js';
+import { Devices, NoEmulator } from '../src/device.js';
 import { Project, exists } from '../src/project.js';
+
+let adb: (args: string[]) => Buffer = () => Buffer.from('');
 import { createServer } from '../src/server.js';
 
 const chrome = (await Promise.all([process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -201,7 +204,7 @@ describe.skipIf(!chrome)('website tools', () => {
     browser = new AppInventorBrowser({ url: `http://127.0.0.1:${(site.address() as AddressInfo).port}/`, dataDir: dir, chromePath: chrome!, extraArgs: ['--headless=new'], timeout: 3000, settle: 300 });
     client = new Client({ name: 'test', version: '1' });
     const [a, b] = InMemoryTransport.createLinkedPair();
-    await Promise.all([createServer(browser).connect(a), client.connect(b)]);
+    await Promise.all([createServer(browser, new Devices(async (args) => adb(args), 1, async () => undefined, { survey: async () => ({ programs: [], ports: [] }), raise: async () => {} })).connect(a), client.connect(b)]);
   }, 30_000);
 
   afterAll(async () => {
@@ -416,6 +419,20 @@ describe.skipIf(!chrome)('website tools', () => {
     expect(entered).toHaveLength(5);
     expect(await call('connect_companion', { id: '11', byHand: true })).toMatchObject({ code: 'abcdef', next: expect.stringMatching(/phone/) });
     expect(await inPage('ReplState.state')).toBe(1);
+  }, 60_000);
+
+  it('leaves the QR code on the screen if there is no emulator', async () => {
+    const state = async () => { const b = await cdp(); try { return await b.contexts()[0]!.pages()[0]!.evaluate('ReplState.state'); } finally { await b.close(); } };
+    const shown = { connected: false, code: 'abcdef', emulator: expect.stringMatching(/emulator/), next: expect.stringMatching(/No emulator was found.*QR code.*stop/) };
+    adb = () => Buffer.from('List of devices attached\nR58N123 unauthorized\n');
+    expect(await call('connect_companion', { id: '11' })).toMatchObject(shown);
+    expect(await state()).toBe(1);
+    adb = () => { throw new NoEmulator(); }; // As if adb is not installed.
+    expect(await call('connect_companion', { id: '11' })).toMatchObject(shown);
+    // An emulator that is still starting is worth waiting for.
+    adb = () => Buffer.from('List of devices attached\nemulator-5554 offline\n');
+    await expect(call('connect_companion', { id: '11' })).rejects.toThrow(/not ready yet/);
+    adb = () => Buffer.from('');
   }, 60_000);
 
   it('deletes exactly the chosen screen and asset', async () => {

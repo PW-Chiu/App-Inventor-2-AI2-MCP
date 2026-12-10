@@ -10,6 +10,7 @@ Build [MIT App Inventor 2](https://appinventor.mit.edu/) apps by talking to an A
 - **Watch it work**: components and blocks appear one by one in the App Inventor window, mostly without reloading the page.
 - **Designed, not generated**: six visual styles to choose from with previews of your own app, pictures and icons drawn to match, and automatic checks for colours, spacing and buttons.
 - **Test in an emulator**: connects MIT AI2 Companion by itself, then reads the screen, taps, types and swipes.
+- **Or test on your own phone**: without an emulator, it shows the AI Companion's QR code for you to scan.
 - **Find extensions**: searches MIT's list and the App Inventor community for free extensions.
 - **Build**: APK and AAB files.
 - **Undo**: keeps a backup before every change, and asks before deleting or overwriting.
@@ -39,6 +40,8 @@ Build [MIT App Inventor 2](https://appinventor.mit.edu/) apps by talking to an A
 
 Running emulators are found automatically on Windows. If you try one that is not tested yet, please open an issue and say how it went.
 
+**No emulator?** Use your own phone with MIT AI2 Companion. If no emulator is found, the assistant opens the QR code in the Chrome window and stops there; scan it with the Companion. Later changes to components and blocks appear on the phone by themselves, but the assistant cannot see or control the phone, so you test the app yourself.
+
 ## Installation
 
 You do this once. Afterwards you can use it in any conversation, without opening the folder of this project.
@@ -49,7 +52,7 @@ You do this once. Afterwards you can use it in any conversation, without opening
 - [Git](https://git-scm.com/)
 - [Google Chrome](https://www.google.com/chrome/)
 - The [Claude desktop app](https://claude.com/download), or another client from the list above
-- To test apps: one of the emulators above
+- To test apps: one of the emulators above, or a phone
 
 ### 2. Download this project
 
@@ -125,9 +128,11 @@ tool_timeout_sec = 900
 
 Most take the same JSON as the Claude desktop app.
 
-### 4. Prepare the emulator
+### 4. Prepare the emulator or your phone
 
-You can skip this if you do not want to test apps in an emulator.
+**Phone:** install MIT AI2 Companion on it. That is all.
+
+**Emulator:**
 
 1. Start the emulator and turn on ADB debugging (LDPlayer: Settings > Other settings).
 2. Install MIT AI2 Companion in it, for example from the Play Store.
@@ -159,7 +164,8 @@ Tell me first if Node.js, Git or Chrome is missing.
 | Claude says it has no such tool | Quit Claude completely, open it again and start a new conversation. In Chat, click + and look under Connectors whether `appinventor` is switched on; in the terminal, type `/mcp`. |
 | The server does not start | Check the path in the configuration: the file `dist/index.js` must exist there. If it does not, run `npm install` in the folder again. If `node` is not found, write its full path, such as `C:/Program Files/nodejs/node.exe`. |
 | Claude reports a faulty configuration | Usually a comma or a bracket is missing in `claude_desktop_config.json`. |
-| The emulator is not found | Start it before you ask, and check that ADB debugging is on. |
+| A QR code appears although you have an emulator | It was not found. Start it before you ask, and check that ADB debugging is on. |
+| The phone does not connect | Put the phone and the computer into the same Wi-Fi and ask for a new code; each code works only once. |
 
 ### Updating and removing
 
@@ -246,7 +252,7 @@ Start your emulator and turn on ADB debugging (LDPlayer: Settings > Other settin
 
 - On Windows, running instances of LDPlayer, NoxPlayer, BlueStacks, MuMu Player, MEmu and the Android Studio emulator are found automatically. Only LDPlayer has been tested so far; please report problems with the others. If yours is not found, run `adb connect` with its address.
 - Starting an app switches to the emulator's window once (Windows only). It is not pinned: click another window and the emulator goes behind it.
-- Projects are tested through MIT's AI Companion, so install MIT AI2 Companion in the emulator. `connect_companion` gets the six-letter code from the Chrome window and enters it in the emulator. While connected, edits to components and blocks appear in the app by themselves; an edit that reloads the page ends the connection, so connect again. With `byHand`, it only shows the code for your own phone.
+- Projects are tested through MIT's AI Companion, so install MIT AI2 Companion in the emulator. `connect_companion` gets the six-letter code from the Chrome window and enters it in the emulator. While connected, edits to components and blocks appear in the app by themselves; an edit that reloads the page ends the connection, so connect again. Without an emulator, or if you ask for it, it shows the QR code for your own phone instead.
 - It only reads and controls the app it started, plus Android's own dialogs such as permission requests.
 - In LDPlayer, text in any language can be typed. Other emulators only accept English letters, digits and common symbols.
 - While a text box has the focus, reading the screen may move the focus elsewhere.

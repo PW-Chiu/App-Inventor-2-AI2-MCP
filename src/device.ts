@@ -60,12 +60,19 @@ const realLdConsole: LdConsole = async (args) => {
   return undefined;
 };
 
+const NO_EMULATOR = 'No emulator is connected. To use one, the user must start it and turn on ADB debugging if it has such a setting (LDPlayer: Settings > Other settings > ADB debugging > local connection; BlueStacks: Settings > Advanced > Android Debug Bridge).';
+
+/** Nothing to test on was found. The user can still use their own phone. */
+export class NoEmulator extends Error {
+  constructor(message = NO_EMULATOR) { super(message); }
+}
+
 const realAdb: Adb = async (args, timeout = 30_000) => {
   const adb = await findAdb();
   return new Promise((resolve, reject) => {
     execFile(adb, args, { encoding: 'buffer', maxBuffer: 64 * 1024 * 1024, timeout, windowsHide: true }, (error, stdout, stderr) => {
       if (!error) resolve(stdout);
-      else if ((error as NodeJS.ErrnoException).code === 'ENOENT') reject(new Error('adb was not found. Set the ADB_PATH environment variable to the adb program of your emulator or Android SDK.'));
+      else if ((error as NodeJS.ErrnoException).code === 'ENOENT') reject(new NoEmulator('No emulator is running, or adb was not found. If the user has an emulator, they must start it, or set the ADB_PATH environment variable to the adb program of the emulator or Android SDK.'));
       else reject(new Error(`adb ${args.slice(0, 4).join(' ')} failed: ${(stderr.toString() || stdout.toString() || error.message).trim().slice(0, 600)}`));
     });
   });
@@ -149,8 +156,8 @@ export class Devices {
     const usable = allowed.filter((d) => d.state === 'device');
     if (usable.length === 1) return usable[0]!.id;
     if (usable.length) throw new Error(`Several devices are connected. Choose one: ${usable.map((d) => d.id).join(', ')}.`);
-    throw new Error(all.some((d) => d.state === 'offline') ? 'The emulator is not ready yet. Try again shortly.'
-      : 'No emulator is connected. Ask the user to start it and to turn on ADB debugging if it has such a setting (LDPlayer: Settings > Other settings > ADB debugging > local connection; BlueStacks: Settings > Advanced > Android Debug Bridge).');
+    if (allowed.some((d) => d.state === 'offline')) throw new Error('The emulator is not ready yet. Try again shortly.');
+    throw new NoEmulator();
   }
 
   private async shell(device: string, command: string, timeout?: number): Promise<string> {

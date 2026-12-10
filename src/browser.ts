@@ -299,7 +299,13 @@ export class AppInventorBrowser {
         }
         if (!code) throw new Error('App Inventor did not show a connection code. Look at the Chrome window for a message.');
         if (!/^[a-z]{6}$/.test(code)) throw new Error('App Inventor showed an unexpected connection code.');
-        if (!enter) return { code, problems };
+        if (!enter) {
+          // The user has to see the code, also if the window is minimized or behind others.
+          const session = await this.session();
+          const tab = session && (await this.targets(session)).find((t) => this.isLoaded(t));
+          if (tab) await fetch(`http://127.0.0.1:${session.port}/json/activate/${tab.id}`).catch(() => undefined);
+          return { code, problems };
+        }
         await enter(code);
         for (const end = Date.now() + Math.min(this.timeout, 45_000); ; await page.waitForTimeout(300)) {
           const now = await page.evaluate(() => {

@@ -8,7 +8,7 @@ import { BLOCKS, BLOCKS_VERSION, Catalog, RELEASE, suggest } from './catalog.js'
 import { blocksUsing, decodeBlocks, encodeBlocks, insertBlocks, languageVersion, renameInBlocks, topBlocks, uniqueIds, type Json } from './blocks.js';
 import { addComponent, checkComponentName, describeTree, findComponent, moveComponent, removeComponent, setProperties, walkComponents } from './design.js';
 import { ExtensionFinder } from './extensions.js';
-import { Devices } from './device.js';
+import { Devices, NoEmulator } from './device.js';
 import { BLOCK_GUIDE } from './guide.js';
 import { Project, backUp, exclusive, exists, listBackups, projectPath, readBackup, replaceFile, writeProject } from './project.js';
 import { serializeXml } from './xml.js';
@@ -51,7 +51,7 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
       + 'For the account, call connect_app_inventor, then list_projects to find a project or upload_project to add a file, and pass "project:<id>" as the file. '
       + 'Such edits appear in the Chrome window, and the result contains the errors and warnings App Inventor itself reports. '
       + 'Each edit takes several seconds to be saved, so combine operations into few calls. '
-      + 'To test a project from the account, always use connect_companion, which shows it in an Android emulator through MIT\'s AI Companion, and then app_action and app_screen. '
+      + 'To test a project from the account, always use connect_companion, which shows it in an Android emulator through MIT\'s AI Companion, and then app_action and app_screen. Without an emulator it shows a QR code for the user\'s own phone; then stop and let the user test. '
       + 'Write all texts that the app shows in the language the user wants for it. Chinese texts must be in Traditional Chinese (Taiwan usage), also when the conversation is in Simplified Chinese, unless the user asks for Simplified Chinese in the app. '
       + 'Use build_project and run_app only if the user asks for an installable app (APK).',
   });
@@ -533,18 +533,26 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
   });
 
   server.registerTool('connect_companion', {
-    description: 'The normal way to test: run a project from the account live in MIT\'s AI Companion app, without building an .apk file. Starts "Connect > AI Companion" in the Chrome window, enters the six-letter code in the emulator and returns what the app shows. Afterwards app_screen and app_action work as usual, and edits appear in the app by themselves. If an edit does not, or the connection is lost, call this again. Never open App Inventor in another browser for this.',
+    description: 'The normal way to test: run a project from the account live in MIT\'s AI Companion app, without building an .apk file. Starts "Connect > AI Companion" in the Chrome window, enters the six-letter code in the emulator and returns what the app shows. If no emulator is found, it leaves the QR code on the screen for the user to scan with their own phone. Afterwards app_screen and app_action work as usual, and edits appear in the app by themselves. If an edit does not, or the connection is lost, call this again. Never open App Inventor in another browser for this.',
     inputSchema: {
       id: projectId,
-      byHand: z.boolean().default(false).describe('Only show the code, for the user to enter in the Companion on their own phone'),
+      byHand: z.boolean().default(false).describe('Show the QR code for the user\'s own phone, even if an emulator is running'),
       device,
     },
   }, async (a) => {
-    if (a.byHand) {
+    // Without an emulator, the user's own phone takes over: show the QR code and stop there.
+    const target = a.byHand ? undefined : await devices.companionDevice(a.device).catch((e: unknown) => {
+      if (e instanceof NoEmulator) return e;
+      throw e;
+    });
+    if (!target || target instanceof NoEmulator) {
       const { code, problems } = await browser.connectCompanion(a.id);
-      return reply({ code, problems, next: 'Tell the user to open the AI Companion on their phone and enter this code, or to scan the QR code in the Chrome window.' });
+      return reply({
+        connected: false, code, problems, ...target instanceof NoEmulator && { emulator: target.message },
+        next: `${target ? 'No emulator was found, so the QR code for a phone is shown instead. ' : ''}Tell the user: the Chrome window shows a QR code; open MIT AI2 Companion on the phone and scan it, or enter the code. If it does not connect, put the phone and the computer into the same Wi-Fi. `
+          + 'Then stop and wait for the user. Do not call connect_companion again, because that makes this code invalid, and do not use app_screen or app_action: the phone cannot be seen or controlled from here, so ask the user what it shows. Edits to components and blocks still appear on the phone by themselves.',
+      });
     }
-    const target = await devices.companionDevice(a.device);
     const { problems } = await browser.connectCompanion(a.id, (code) => devices.enterCode(target, code));
     return reply({ connected: true, device: target, problems, ...await devices.screen(target) });
   });
