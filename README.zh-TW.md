@@ -4,11 +4,15 @@
 
 用對話的方式，讓 AI 助理幫你做 [MIT App Inventor 2](https://appinventor.mit.edu/) App：它會設計畫面、在你自己的 App Inventor 帳號裡拼積木，再到 Android 模擬器裡測試。[English](README.md)
 
-**狀態：早期開發中。** 已在 Windows 11、Claude Code 和雷電模擬器 9 上實測。本專案與 MIT 無關。
+**狀態：早期開發中。** 已在 Windows 11、Claude Code、Codex 桌面版和雷電模擬器 9 上實測。本專案與 MIT 無關。
 
 https://github.com/user-attachments/assets/ca58343b-ba40-4c02-9639-e0c3bdf9059b
 
 說一句話，做出一個隨堂測驗 App：先選設計風格，看著元件和積木逐一出現，再實際作答四種題型，答錯的題目會存進 Google 試算表。接著加上倒數計時、自動測試，並產生 PDF 說明文件。全長 2 分 39 秒。[下載高畫質影片](https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP/raw/main/docs/demo.mp4)。影片經過剪輯和加速，部分片段調整過順序，個人資訊已遮蔽。
+
+https://github.com/user-attachments/assets/3ddd1e0e-c24d-4691-9c55-41d2880f7c8a
+
+同一個 MCP 換成 Codex 桌面版：用一段中文需求做出健身 App，可以在手機裡記錄訓練，也提供四個範本動作。Codex 建立專案、加上元件和積木，再透過 MIT AI Companion 在模擬器裡測試。全長 1 分 35 秒，英文字幕。[下載影片](https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP/raw/main/docs/codex-demo.mp4)。影片經過剪輯和加速，個人資訊已模糊處理。
 
 ## 功能
 
@@ -31,7 +35,7 @@ https://github.com/user-attachments/assets/ca58343b-ba40-4c02-9639-e0c3bdf9059b
 | Claude 桌面版的一般對話 | 理論上可用，尚未實測 |
 | Claude 桌面版的 Cowork | 在自己電腦上執行時理論上可用，雲端執行時不行；尚未實測 |
 | 終端機的 Claude Code | 理論上可用，尚未實測 |
-| Codex 桌面版 | 已在 Windows 上實測照連結自行安裝和使用工具；尚未用它做過完整的 App |
+| Codex 桌面版 | 已在 Windows 上實測：照連結自行安裝，並做出和測試完整的 App（見第二支影片） |
 | Codex CLI、IDE 擴充套件 | 它們支援本機 MCP，理論上可用，尚未實測 |
 | 其他支援本機（stdio）MCP 的用戶端 | 理論上可用，尚未實測 |
 | 瀏覽器裡的 claude.ai、手機 App | 不行，它們連不到你電腦上的程式 |

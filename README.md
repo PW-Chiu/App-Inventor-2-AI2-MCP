@@ -4,11 +4,15 @@
 
 Build [MIT App Inventor 2](https://appinventor.mit.edu/) apps by talking to an AI assistant. It designs the screens, puts the blocks together in your own App Inventor account, and tests the app in an Android emulator. [繁體中文說明](README.zh-TW.md)
 
-**Status: early development.** Tested on Windows 11 with Claude Code and LDPlayer 9. Not affiliated with MIT.
+**Status: early development.** Tested on Windows 11 with Claude Code, the Codex desktop app and LDPlayer 9. Not affiliated with MIT.
 
 https://github.com/user-attachments/assets/ca58343b-ba40-4c02-9639-e0c3bdf9059b
 
 One sentence becomes a quiz app: choose a style, watch the components and blocks appear, take a quiz with four kinds of questions, and find the wrong answers in a Google spreadsheet. Then it gets a countdown, automatic tests and a PDF document. 2:39, with captions in Traditional Chinese. [Download the video in high quality](https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP/raw/main/docs/demo.mp4). It is cut and sped up, some parts are in a different order, and personal details are covered.
+
+https://github.com/user-attachments/assets/3ddd1e0e-c24d-4691-9c55-41d2880f7c8a
+
+The same MCP in the Codex desktop app: one request in Chinese becomes a fitness app that logs workouts on the phone and offers four template exercises. Codex creates the project, adds the components and blocks, and tests it in the emulator through MIT AI Companion. 1:35, with English captions. [Download the video](https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP/raw/main/docs/codex-demo.mp4). It is cut and sped up, and personal details are blurred.
 
 ## Features
 
@@ -31,7 +35,7 @@ One sentence becomes a quiz app: choose a style, watch the components and blocks
 | Claude desktop app, Chat | Should work. Not tested yet |
 | Claude desktop app, Cowork | Should work in sessions that run on your computer, not in cloud sessions. Not tested yet |
 | Claude Code in the terminal | Should work. Not tested yet |
-| Codex desktop app | Installing it from the link and using the tools tested on Windows; a whole app not built with it yet |
+| Codex desktop app | Tested on Windows: installing it from the link, and building and testing a whole app (see the second video) |
 | Codex CLI and IDE extension | Should work, since they support local MCP servers. Not tested yet |
 | Other clients with local (stdio) MCP servers | Should work. Not tested yet |
 | claude.ai in the browser, phone apps | Not possible: they cannot reach programs on your computer |
