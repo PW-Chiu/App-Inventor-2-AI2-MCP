@@ -1,0 +1,16 @@
+name: Suggest an idea / 建議新功能
+description: Something the server should be able to do. / 希望這個工具能多做到的事。
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do? / 你想做到什麼？
+      description: Describe it as you would say it to the assistant, and why it helps, for example in class. / 用你平常跟 AI 說話的方式描述，並說明它有什麼幫助，例如在課堂上怎麼用。
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What happens now? / 現在會發生什麼事？
+      description: Optional. What the assistant does today when you ask for it. / 選填。現在這樣要求時，AI 會怎麼做。

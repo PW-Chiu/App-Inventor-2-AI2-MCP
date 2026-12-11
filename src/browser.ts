@@ -112,6 +112,20 @@ export class AppInventorBrowser {
     });
   }
 
+  /** Whether our Chrome runs and what it shows, without opening or attaching to anything. */
+  async status(): Promise<{ chrome: 'closed' } | { chrome: 'open'; app: 'signedIn' | 'signIn' | 'notOpen' }> {
+    const session = await this.session();
+    if (!session) return { chrome: 'closed' };
+    const targets = await this.targets(session);
+    return { chrome: 'open', app: targets.some((t) => this.isLoaded(t)) ? 'signedIn' : targets.some((t) => this.isSignIn(t.url)) ? 'signIn' : 'notOpen' };
+  }
+
+  /** Throws if the website does not answer. */
+  async reachable(): Promise<void> {
+    const r = await fetch(this.base.href, { method: 'HEAD', signal: AbortSignal.timeout(10_000) });
+    if (r.status >= 500) throw new Error(`The server answered with HTTP ${r.status}.`);
+  }
+
   listProjects(refresh = false): Promise<RemoteProject[]> {
     return this.withPage(async (page) => {
       if (refresh) {

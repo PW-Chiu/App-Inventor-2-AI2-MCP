@@ -197,11 +197,15 @@ export class Devices {
     await sleep(this.pause * 2);
   }
 
+  async hasCompanion(device: string): Promise<boolean> {
+    return (await this.packages(device)).has(COMPANION);
+  }
+
   /** Chooses a device that has the AI Companion. Its window comes to the front unless `visible` is false. */
   async companionDevice(wanted?: string, visible = true): Promise<string> {
     const survey = await this.discover();
     const device = await this.pick(wanted);
-    if (!(await this.packages(device)).has(COMPANION)) throw new Error('The app "MIT AI2 Companion" is not installed in the emulator. Ask the user to install it there, from the Play Store or as described on the App Inventor website. Only if they prefer it, use build_project and run_app instead.');
+    if (!await this.hasCompanion(device)) throw new Error('The app "MIT AI2 Companion" is not installed in the emulator. Ask the user to install it there, from the Play Store or as described on the App Inventor website. Only if they prefer it, use build_project and run_app instead.');
     if (visible) await this.show(device, survey);
     return device;
   }

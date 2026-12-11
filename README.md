@@ -165,6 +165,8 @@ You do not have to start the server or switch it on. Allow the tool if Claude as
 
 > Make a to-do list app in App Inventor and test it in the emulator.
 
+To see whether everything is prepared, say "Check the App Inventor MCP setup". It checks Node.js, Chrome, the sign-in, running emulators and the AI Companion in them, and opens no window.
+
 ### Let Claude Code install it
 
 Claude Code on your computer can do steps 2 and 3 for you. Paste this:
@@ -179,11 +181,14 @@ Tell me first if Node.js, Git or Chrome is missing.
 
 | Problem | What to do |
 |---|---|
+| You do not know what is wrong | Say "Run check_setup". The assistant tells you what works and how to fix the rest. |
 | Claude says it has no such tool | Quit Claude completely, open it again and start a new conversation. In Chat, click + and look under Connectors whether `appinventor` is switched on; in the terminal, type `/mcp`. |
 | The server does not start | Check the path in the configuration: the file `dist/index.js` must exist there. If it does not, run `npm install` in the folder again. If `node` is not found, write its full path, such as `C:/Program Files/nodejs/node.exe`. |
 | Claude reports a faulty configuration | Usually a comma or a bracket is missing in `claude_desktop_config.json`. |
 | A QR code appears although you have an emulator | It was not found. Start it before you ask, and check that ADB debugging is on. |
 | The phone does not connect | Put the phone and the computer into the same Wi-Fi and ask for a new code; each code works only once. |
+
+If that does not help, [open an issue](https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP/issues/new/choose) and include the result of check_setup.
 
 ### Updating and removing
 
@@ -207,6 +212,7 @@ To remove it, delete the `appinventor` entry from the configuration, then the fo
 | Blocks | `block_guide` `describe_blocks` `read_blocks` `edit_blocks` |
 | Assets | `add_asset` `delete_asset` |
 | Extensions | `find_extension` `read_extension` `add_extension` |
+| Setup | `check_setup` |
 | Website | `connect_app_inventor` `list_projects` `open_project` `upload_project` `download_project` `build_project` |
 | Emulator | `list_devices` `run_app` `connect_companion` `app_screen` `app_action` |
 | Tests | `save_tests` `list_tests` `run_tests` |

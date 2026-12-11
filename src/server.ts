@@ -4,7 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { AppInventorBrowser } from './browser.js';
+import { AppInventorBrowser, findChrome } from './browser.js';
+import { checkSetup } from './setup.js';
 import { BLOCKS, BLOCKS_VERSION, Catalog, OPTIONS, RELEASE, dropdown, suggest, type Param } from './catalog.js';
 import { blocksUsing, decodeBlocks, encodeBlocks, insertBlocks, languageVersion, renameInBlocks, topBlocks, uniqueIds, type Json } from './blocks.js';
 import { addComponent, checkComponentName, describeTree, findComponent, moveComponent, removeComponent, setProperties, walkComponents } from './design.js';
@@ -83,7 +84,8 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
       + 'To test a project from the account, always use connect_companion, which shows it in an Android emulator through MIT\'s AI Companion, and then app_action and app_screen. Without an emulator it shows a QR code for the user\'s own phone; then stop and let the user test. '
       + 'If the user wants the whole app tested, write tests for all its functions with save_tests and run them with run_tests: quietly, unless they ask to see it. '
       + 'Write all texts that the app shows in the language the user wants for it. Chinese texts must be in Traditional Chinese (Taiwan usage), also when the conversation is in Simplified Chinese. '
-      + 'Use build_project and run_app only if the user asks for an installable app (APK).',
+      + 'Use build_project and run_app only if the user asks for an installable app (APK). '
+      + 'Right after installation, or when something outside the project does not work, call check_setup.',
   });
 
   const load = async (target: string) => {
@@ -512,6 +514,19 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
   }));
 
   // --- website
+
+  server.registerTool('check_setup', {
+    description: 'Check what this server needs: Node.js, Google Chrome, the App Inventor website, the sign-in, running emulators and MIT AI2 Companion in them. '
+      + 'Opens no window and changes nothing. Use it right after installation, when the user asks whether everything is ready, or when a tool fails for a reason outside the project.',
+    annotations: { readOnlyHint: true },
+  }, async () => reply(await checkSetup({
+    node: process.version,
+    chrome: async () => process.env.CHROME_PATH && await exists(process.env.CHROME_PATH) ? process.env.CHROME_PATH : findChrome(),
+    site: () => browser.reachable(),
+    browser: () => browser.status(),
+    devices: () => devices.find(),
+    hasCompanion: (id) => devices.hasCompanion(id),
+  }, VERSION)));
 
   server.registerTool('connect_app_inventor', {
     description: 'Open the App Inventor website in a dedicated Chrome window and report whether the user is signed in. If not, the user signs in there by hand, once. '

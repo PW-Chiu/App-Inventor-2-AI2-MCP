@@ -1,0 +1,62 @@
+name: Report a problem / 回報問題
+description: Something does not work as described. / 有功能和說明不符，或無法使用。
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting! Please ask your AI assistant to "run check_setup" and paste the result below. Remove personal details such as your email address first.
+        感謝回報！請先跟 AI 助理說「執行 check_setup」，再把結果貼在下面。貼上前請刪掉 Email 等個人資料。
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / 發生了什麼事？
+      description: What did you ask the assistant, what did you expect, and what happened instead? Error messages and screenshots help. / 你請 AI 做什麼、原本預期的結果、實際發生的狀況。附上錯誤訊息或截圖會很有幫助。
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Result of check_setup / check_setup 的結果
+      render: json
+  - type: dropdown
+    id: client
+    attributes:
+      label: AI client / AI 用戶端
+      options:
+        - Claude desktop app, installed from the .mcpb file / Claude 桌面版（用安裝檔安裝）
+        - Claude desktop app, configuration file / Claude 桌面版（設定檔）
+        - Claude Code
+        - Codex
+        - Other / 其他
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Operating system / 作業系統
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Testing on / 測試裝置
+      options:
+        - LDPlayer / 雷電模擬器
+        - BlueStacks
+        - NoxPlayer / 夜神模擬器
+        - MuMu Player
+        - MEmu / 逍遙模擬器
+        - Android Studio emulator
+        - Own phone with the QR code / 自己的手機（掃 QR code）
+        - Not testing apps / 沒有測試 App
+  - type: input
+    id: version
+    attributes:
+      label: Version / 版本
+      description: Shown by check_setup, for example 0.4.0. / check_setup 會顯示，例如 0.4.0。

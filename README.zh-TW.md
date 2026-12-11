@@ -165,6 +165,8 @@ tool_timeout_sec = 900
 
 > 用 App Inventor 幫我做一個待辦清單，再到模擬器裡測試一下。
 
+想知道是否都準備好了，可以說「檢查 App Inventor MCP 的設定」。它會檢查 Node.js、Chrome、登入狀態、執行中的模擬器，以及模擬器裡的 AI Companion，而且不會開啟任何視窗。
+
 ### 讓 Claude Code 幫你安裝
 
 裝在自己電腦上的 Claude Code 可以代做第 2 和第 3 步。把這段貼給它：
@@ -179,11 +181,14 @@ https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP
 
 | 問題 | 處理方法 |
 |---|---|
+| 不知道哪裡出了問題 | 跟 AI 助理說「執行 check_setup」，它會告訴你哪些正常，其他的要怎麼處理。 |
 | Claude 說沒有這個工具 | 完全結束 Claude 再開啟，並開一個新對話。在一般對話裡，按「+」到「連接器」（Connectors）看 `appinventor` 是否已開啟；在終端機裡輸入 `/mcp` 檢視。 |
 | MCP 無法啟動 | 檢查設定裡的路徑，那裡必須有 `dist/index.js` 這個檔案；沒有的話，在資料夾裡重新執行 `npm install`。如果找不到 `node`，請寫完整路徑，例如 `C:/Program Files/nodejs/node.exe`。 |
 | Claude 提示設定檔有錯誤 | 通常是 `claude_desktop_config.json` 少了逗號或括號。 |
 | 有模擬器，卻出現 QR code | 表示沒有找到模擬器。先啟動模擬器再提出要求，並確認已開啟 ADB 偵錯。 |
 | 手機連不上 | 讓手機和電腦連到同一個 Wi-Fi，再請 AI 助理重新顯示代碼；每個代碼只能用一次。 |
+
+還是無法解決的話，請[到 GitHub 回報問題](https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP/issues/new/choose)，並附上 check_setup 的結果。
 
 ### 更新和移除
 
@@ -207,6 +212,7 @@ npm install
 | 積木 | `block_guide` `describe_blocks` `read_blocks` `edit_blocks` |
 | 素材 | `add_asset` `delete_asset` |
 | 擴充套件 | `find_extension` `read_extension` `add_extension` |
+| 設定檢查 | `check_setup` |
 | 網站 | `connect_app_inventor` `list_projects` `open_project` `upload_project` `download_project` `build_project` |
 | 模擬器 | `list_devices` `run_app` `connect_companion` `app_screen` `app_action` |
 | 測試 | `save_tests` `list_tests` `run_tests` |
