@@ -31,7 +31,8 @@ One sentence becomes a quiz app: choose a style, watch the components and blocks
 | Claude desktop app, Chat | Should work. Not tested yet |
 | Claude desktop app, Cowork | Should work in sessions that run on your computer, not in cloud sessions. Not tested yet |
 | Claude Code in the terminal | Should work. Not tested yet |
-| Codex (CLI, IDE extension, desktop app) | Should work, since it supports local MCP servers. Not tested yet |
+| Codex desktop app | Installing it from the link and using the tools tested on Windows; a whole app not built with it yet |
+| Codex CLI and IDE extension | Should work, since they support local MCP servers. Not tested yet |
 | Other clients with local (stdio) MCP servers | Should work. Not tested yet |
 | claude.ai in the browser, phone apps | Not possible: they cannot reach programs on your computer |
 
@@ -130,9 +131,11 @@ It does not read the file of the desktop app, so add the server there too:
 claude mcp add --scope user appinventor -- node C:/path/to/App-Inventor-2-AI2-MCP/dist/index.js
 ```
 
-#### Codex (not tested yet)
+#### Codex
 
-Add this to `~/.codex/config.toml`. The longer time limit matters, because building an app or waiting for you to sign in takes more than the usual 60 seconds.
+The easiest way: give Codex the link to this repository and ask it to install the server (see below). Restart Codex afterwards, so that it loads the server.
+
+To do it yourself, add this to `~/.codex/config.toml`. The longer time limit matters, because building an app or waiting for you to sign in takes more than the usual 60 seconds.
 
 ```toml
 [mcp_servers.appinventor]
@@ -167,9 +170,9 @@ You do not have to start the server or switch it on. Allow the tool if Claude as
 
 To see whether everything is prepared, say "Check the App Inventor MCP setup". It checks Node.js, Chrome, the sign-in, running emulators and the AI Companion in them, and opens no window.
 
-### Let Claude Code install it
+### Let Claude Code or Codex install it
 
-Claude Code on your computer can do steps 2 and 3 for you. Paste this:
+Claude Code or Codex on your computer can do steps 2 and 3 for you. Paste this, and allow the commands it asks for. Restart Codex afterwards:
 
 ```
 Install this MCP server by following its README, and add it so that I can use it in every folder:

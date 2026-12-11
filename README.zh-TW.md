@@ -31,7 +31,8 @@ https://github.com/user-attachments/assets/ca58343b-ba40-4c02-9639-e0c3bdf9059b
 | Claude 桌面版的一般對話 | 理論上可用，尚未實測 |
 | Claude 桌面版的 Cowork | 在自己電腦上執行時理論上可用，雲端執行時不行；尚未實測 |
 | 終端機的 Claude Code | 理論上可用，尚未實測 |
-| Codex（CLI、IDE 擴充套件、桌面版） | 它支援本機 MCP，理論上可用，尚未實測 |
+| Codex 桌面版 | 已在 Windows 上實測照連結自行安裝和使用工具；尚未用它做過完整的 App |
+| Codex CLI、IDE 擴充套件 | 它們支援本機 MCP，理論上可用，尚未實測 |
 | 其他支援本機（stdio）MCP 的用戶端 | 理論上可用，尚未實測 |
 | 瀏覽器裡的 claude.ai、手機 App | 不行，它們連不到你電腦上的程式 |
 
@@ -130,9 +131,11 @@ npm install
 claude mcp add --scope user appinventor -- node C:/路徑/App-Inventor-2-AI2-MCP/dist/index.js
 ```
 
-#### Codex（尚未實測）
+#### Codex
 
-在 `~/.codex/config.toml` 中加入以下內容。時間限制要調長，因為建置 App 或等你登入會超過預設的 60 秒。
+最簡單的方法是把本專案的連結貼給 Codex，請它幫你安裝（見下方）。裝好後要重新啟動 Codex，它才會載入這個 MCP。
+
+想自己設定的話，在 `~/.codex/config.toml` 中加入以下內容。時間限制要調長，因為建置 App 或等你登入會超過預設的 60 秒。
 
 ```toml
 [mcp_servers.appinventor]
@@ -167,9 +170,9 @@ tool_timeout_sec = 900
 
 想知道是否都準備好了，可以說「檢查 App Inventor MCP 的設定」。它會檢查 Node.js、Chrome、登入狀態、執行中的模擬器，以及模擬器裡的 AI Companion，而且不會開啟任何視窗。
 
-### 讓 Claude Code 幫你安裝
+### 讓 Claude Code 或 Codex 幫你安裝
 
-裝在自己電腦上的 Claude Code 可以代做第 2 和第 3 步。把這段貼給它：
+裝在自己電腦上的 Claude Code 或 Codex 可以代做第 2 和第 3 步。把這段貼給它，並允許它要求執行的指令。用 Codex 的話，裝好後要重新啟動 Codex：
 
 ```
 請照 README 的步驟幫我安裝這個 MCP，並設定成在任何資料夾都能使用：
