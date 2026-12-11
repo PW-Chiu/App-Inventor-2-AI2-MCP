@@ -74,3 +74,12 @@ it('turns an unexpected adb error into a problem instead of failing', async () =
   const r = await check({ devices: async () => { throw new Error('adb devices failed: boom'); } });
   expect(r.checks.at(-1)).toMatchObject({ item: 'Emulator', status: 'problem', detail: 'adb devices failed: boom' });
 });
+
+it('reports the version and how to get a newer one', async () => {
+  const at = (u: Awaited<ReturnType<NonNullable<Probes['update']>>>) => status({ update: async () => u }, 'Version');
+  expect(await at({ current: '0.4.0', kind: 'package', latest: '0.4.0' })).toMatchObject({ status: 'ok', detail: '0.4.0, the newest.' });
+  expect(await at({ current: '0.4.0', kind: 'package', latest: '0.5.0' })).toMatchObject({ status: 'note', fix: expect.stringMatching(/\.mcpb/) });
+  expect(await at({ current: '0.4.0', kind: 'git', latest: '0.5.0', installed: '0.5.0' })).toMatchObject({ status: 'note', fix: expect.stringMatching(/Restart/) });
+  expect(await at({ current: '0.4.0', kind: 'git', error: 'fetch failed' })).toMatchObject({ status: 'note', detail: expect.stringMatching(/fetch failed/) });
+  expect((await check({ update: async () => ({ current: '0.4.0', kind: 'git', error: 'x' }) })).ready).toBe(true);
+});

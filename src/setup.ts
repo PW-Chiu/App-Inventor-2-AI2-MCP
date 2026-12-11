@@ -1,5 +1,6 @@
 // Checks what the user has to prepare before the other tools work, without opening any window.
 import { NoEmulator } from './device.js';
+import { DOWNLOAD, compareVersions, type UpdateStatus } from './update.js';
 
 export type Status = 'ok' | 'problem' | 'note';
 export interface Check { item: string; status: Status; detail: string; fix?: string }
@@ -14,6 +15,7 @@ export interface Probes {
   browser(): Promise<BrowserState>;
   devices(): Promise<Device[]>;
   hasCompanion(device: string): Promise<boolean>;
+  update?(): Promise<UpdateStatus>;
 }
 
 const NODE = [20, 11] as const;
@@ -85,9 +87,21 @@ async function emulators(p: Probes): Promise<Check[]> {
   }));
 }
 
+function versionCheck(u: UpdateStatus): Check {
+  const item = 'Version';
+  if (u.installed) return { item, status: 'note', detail: `${u.current} is running; ${u.installed} was just installed.`, fix: 'Restart this AI app to use the new version.' };
+  if (u.error) return { item, status: 'note', detail: `${u.current}. Looking for updates failed: ${u.error}` };
+  if (u.disabled || !u.latest) return { item, status: 'ok', detail: u.current };
+  if (compareVersions(u.latest, u.current) <= 0) return { item, status: 'ok', detail: `${u.current}, the newest.` };
+  return { item, status: 'note', detail: `${u.current} is running; ${u.latest} is out.`, fix: u.kind === 'package'
+    ? `Download ${DOWNLOAD} and drag it onto Settings > Extensions in the Claude desktop app.`
+    : 'Another running copy of this server is installing it. Restart this AI app in a few minutes.' };
+}
+
 /** Runs all checks at the same time. `ready` means that nothing has to be fixed; notes are fine. */
 export async function checkSetup(p: Probes, version: string): Promise<{ version: string; ready: boolean; checks: Check[]; next: string }> {
-  const checks = [node(p.node), ...await Promise.all([chrome(p), site(p), account(p)]), ...await emulators(p)];
+  const [c, s, a, v] = await Promise.all([chrome(p), site(p), account(p), p.update?.().then(versionCheck)]);
+  const checks = [node(p.node), c, s, a, ...v ? [v] : [], ...await emulators(p)];
   const ready = checks.every((c) => c.status !== 'problem');
   return {
     version, ready, checks,

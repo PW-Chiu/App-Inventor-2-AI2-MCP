@@ -199,13 +199,14 @@ If that does not help, [open an issue](https://github.com/PW-Chiu/App-Inventor-2
 
 ### Updating and removing
 
-**Installation file:** to update, download the new file and install it the same way. To remove it, uninstall it under Extensions.
+**Installation file:** the server looks for a new version once a day and tells you when there is one, with the download link; check_setup shows it too. Download the new file and install it the same way. To remove it, uninstall it under Extensions.
 
-**Downloaded project:** to update, quit the AI client, then run this in the folder:
+**Downloaded project (Claude Code, Codex):** updates itself. Once a day it looks for a new release on GitHub. If there is one, it moves the folder to that release with git and builds it again, and the AI tells you to restart the client. A folder with your own changes is never touched; check_setup then says so. To turn this off, set the environment variable `APPINVENTOR_MCP_UPDATE=off`. To update by hand, quit the AI client, then run this in the folder:
 
 ```
 git pull
 npm install
+npm run build
 ```
 
 To remove it, delete the `appinventor` entry from the configuration, then the folder. The Chrome profile with your sign-in, backups and built apps are in `.appinventor-mcp` in your home folder; delete that too if you no longer need them.
