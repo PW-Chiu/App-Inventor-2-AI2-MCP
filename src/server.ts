@@ -22,7 +22,7 @@ import { iconNames } from './shapes.js';
 import { ART_KINDS, type Look, getStyle, isStyleName, lookName, styleNames } from './styles.js';
 import { LANGUAGES, Studio } from './studio.js';
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 
 /** For clients that show a picture for each server. */
 const icon = (() => {
