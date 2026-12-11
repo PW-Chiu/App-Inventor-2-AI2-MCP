@@ -1,0 +1,24 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.PW-Chiu/App-Inventor-2-AI2-MCP",
+  "title": "App Inventor 2 (AI2) MCP",
+  "description": "Build MIT App Inventor 2 apps by talking: design screens, place blocks, test in an emulator",
+  "repository": {
+    "url": "https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP",
+    "source": "github",
+    "id": "1490998461"
+  },
+  "websiteUrl": "https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP",
+  "version": "0.3.0",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP/releases/download/v0.3.0/app-inventor-2-mcp.mcpb",
+      "version": "0.3.0",
+      "fileSha256": "e446ece488e20fec90c12523b4988d2ac7ee6642c69dbaa945fb6325c83e9760",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
