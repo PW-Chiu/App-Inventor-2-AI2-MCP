@@ -316,6 +316,12 @@ AI 助理會替每個功能寫一項測試，例如「新增待辦」，並存�
 - `validate_project` 能找出常見錯誤，但專案能否載入和建置，以 App Inventor 為準。
 - 很久以前儲存的專案，請先在 App Inventor 中開啟並儲存一次再編輯。
 
+## 在 Glama 上的介紹
+
+[Glama 的介紹頁](https://glama.ai/mcp/servers/PW-Chiu/App-Inventor-2-AI2-MCP)列出本專案的所有工具，以及 Glama 給的評分。
+
+<a href="https://glama.ai/mcp/servers/PW-Chiu/App-Inventor-2-AI2-MCP"><img width="380" src="https://glama.ai/mcp/servers/PW-Chiu/App-Inventor-2-AI2-MCP/badge" alt="App Inventor 2 MCP on Glama"></a>
+
 ## 開發
 
 ```

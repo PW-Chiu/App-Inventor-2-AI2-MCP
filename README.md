@@ -316,6 +316,12 @@ The assistant writes a test for each function, such as "add a task", and saves t
 - `validate_project` finds common mistakes, but only App Inventor can confirm that a project loads and builds.
 - Projects last saved by a much older App Inventor should be opened and saved there once before editing.
 
+## On Glama
+
+[Glama's page about this server](https://glama.ai/mcp/servers/PW-Chiu/App-Inventor-2-AI2-MCP) lists its tools and shows how Glama rates it.
+
+<a href="https://glama.ai/mcp/servers/PW-Chiu/App-Inventor-2-AI2-MCP"><img width="380" src="https://glama.ai/mcp/servers/PW-Chiu/App-Inventor-2-AI2-MCP/badge" alt="App Inventor 2 MCP on Glama"></a>
+
 ## Development
 
 ```
