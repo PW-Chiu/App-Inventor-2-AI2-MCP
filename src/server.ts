@@ -6,6 +6,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { AppInventorBrowser, findChrome } from './browser.js';
 import { checkSetup } from './setup.js';
+import { Updater } from './update.js';
 import { BLOCKS, BLOCKS_VERSION, Catalog, OPTIONS, RELEASE, dropdown, suggest, type Param } from './catalog.js';
 import { blocksUsing, decodeBlocks, encodeBlocks, insertBlocks, languageVersion, renameInBlocks, topBlocks, uniqueIds, type Json } from './blocks.js';
 import { addComponent, checkComponentName, describeTree, findComponent, moveComponent, removeComponent, setProperties, walkComponents } from './design.js';
@@ -22,7 +23,7 @@ import { iconNames } from './shapes.js';
 import { ART_KINDS, type Look, getStyle, isStyleName, lookName, styleNames } from './styles.js';
 import { LANGUAGES, Studio } from './studio.js';
 
-export const VERSION = '0.4.0';
+export const VERSION = '0.4.1';
 
 /** For clients that show a picture for each server. */
 const icon = (() => {
@@ -74,7 +75,7 @@ const testStep = z.discriminatedUnion('op', [...actions,
 
 const reply = (value: unknown) => ({ content: [{ type: 'text' as const, text: typeof value === 'string' ? value : JSON.stringify(value) }] });
 
-export function createServer(browser = new AppInventorBrowser(), devices = new Devices(), finder = new ExtensionFinder(browser.dataDir), studio = new Studio(browser.dataDir)): McpServer {
+export function createServer(browser = new AppInventorBrowser(), devices = new Devices(), finder = new ExtensionFinder(browser.dataDir), studio = new Studio(browser.dataDir), updater = new Updater(VERSION, { disabled: true })): McpServer {
   const server = new McpServer({ name: 'appinventor-mcp', title: 'App Inventor 2 MCP', version: VERSION, ...icon && { icons: icon } }, {
     instructions: 'Creates and edits MIT App Inventor 2 projects, either as .aia files or directly in the user\'s account. Typical order: create_project or inspect_project, '
       + 'choose_style (for a new app or a redesign; the user picks a look, and if they describe one in their own words, you design styles for it; never pick one yourself or skip this step unless the user leaves the choice to you), draw_assets, edit_components, block_guide (once), edit_blocks, validate_project. Apps should look professionally designed without the user having to ask: follow the guide that choose_style returns (design_guide shows it again), act on the designHints that edit_components returns, and judge the result in a screenshot from app_screen. If the built-in components cannot do something, look for an extension with find_extension. Every change keeps the previous state as the only backup, so restore_backup undoes just the last change. '
@@ -526,6 +527,7 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
     browser: () => browser.status(),
     devices: () => devices.find(),
     hasCompanion: (id) => devices.hasCompanion(id),
+    update: () => updater.status(),
   }, VERSION)));
 
   server.registerTool('connect_app_inventor', {
@@ -533,7 +535,8 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
       + 'App Inventor only saves changes from the most recently opened window, so tell the user to reload App Inventor in other browsers before editing there again.',
   }, async () => {
     const { signedIn } = await browser.connect();
-    return reply(signedIn ? { signedIn } : { signedIn, next: 'Ask the user to sign in by hand in the Chrome window that just opened, then call this tool again. Never ask for their password.' });
+    const update = updater.notice();
+    return reply({ signedIn, ...!signedIn && { next: 'Ask the user to sign in by hand in the Chrome window that just opened, then call this tool again. Never ask for their password.' }, ...update && { update } });
   });
 
   const projectId = z.string().describe('Project id from list_projects. Names are not unique');
