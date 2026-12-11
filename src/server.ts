@@ -77,11 +77,11 @@ const reply = (value: unknown) => ({ content: [{ type: 'text' as const, text: ty
 export function createServer(browser = new AppInventorBrowser(), devices = new Devices(), finder = new ExtensionFinder(browser.dataDir), studio = new Studio(browser.dataDir)): McpServer {
   const server = new McpServer({ name: 'appinventor-mcp', title: 'App Inventor 2 MCP', version: VERSION, ...icon && { icons: icon } }, {
     instructions: 'Creates and edits MIT App Inventor 2 projects, either as .aia files or directly in the user\'s account. Typical order: create_project or inspect_project, '
-      + 'choose_style (for a new app or a redesign; the user picks a look, and if they describe one in their own words, you design styles for it), draw_assets, edit_components, block_guide (once), edit_blocks, validate_project. Apps should look professionally designed without the user having to ask: follow the guide that choose_style returns (design_guide shows it again), act on the designHints that edit_components returns, and judge the result in a screenshot. If the built-in components cannot do something, look for an extension with find_extension. Every change keeps the previous state as the only backup, so restore_backup undoes just the last change. '
+      + 'choose_style (for a new app or a redesign; the user picks a look, and if they describe one in their own words, you design styles for it; never pick one yourself or skip this step unless the user leaves the choice to you), draw_assets, edit_components, block_guide (once), edit_blocks, validate_project. Apps should look professionally designed without the user having to ask: follow the guide that choose_style returns (design_guide shows it again), act on the designHints that edit_components returns, and judge the result in a screenshot from app_screen. If the built-in components cannot do something, look for an extension with find_extension. Every change keeps the previous state as the only backup, so restore_backup undoes just the last change. '
       + 'For the account, call connect_app_inventor, then list_projects to find a project or upload_project to add a file, and pass "project:<id>" as the file. '
       + 'Such edits appear in the Chrome window, and the result contains the errors and warnings App Inventor itself reports. '
       + 'Each edit takes several seconds to be saved, so combine operations into few calls. '
-      + 'To test a project from the account, always use connect_companion, which shows it in an Android emulator through MIT\'s AI Companion, and then app_action and app_screen. Without an emulator it shows a QR code for the user\'s own phone; then stop and let the user test. '
+      + 'To test a project from the account, always use connect_companion, which shows it in an Android emulator through MIT\'s AI Companion, and then app_action and app_screen, whose screenshot shows the app: no screenshots of the desktop or other computer control are needed. Without an emulator it shows a QR code for the user\'s own phone; then stop and let the user test. '
       + 'If the user wants the whole app tested, write tests for all its functions with save_tests and run them with run_tests: quietly, unless they ask to see it. '
       + 'Write all texts that the app shows in the language the user wants for it. Chinese texts must be in Traditional Chinese (Taiwan usage), also when the conversation is in Simplified Chinese. '
       + 'Use build_project and run_app only if the user asks for an installable app (APK). '
@@ -250,9 +250,9 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
   };
 
   server.registerTool('choose_style', {
-    description: `Let the user choose a visual style from previews of their own app, then get the design guide for it. Use this before designing a new app or restyling one, also if the user did not ask for a nice design. Without styles, it shows the ${styleNames.length} built-in ones and those the user chose before. `
+    description: `Let the user choose a visual style from previews of their own app, then get the design guide for it. Use this before designing a new app or restyling one, also if the user did not ask for a nice design. Never pick a style for the user, and do not call design_guide instead of this for a new app: they choose. Without styles, it shows the ${styleNames.length} built-in ones and those the user chose before. `
       + 'If the user describes a look, a mood, a place, a time or a brand, in whatever words, design three styles for it and pass them as styles: three clearly different readings of the description, not one in three colours. If they want one of them changed, pass the changed one again, alone or with variants. '
-      + 'how "window" opens the previews in a window on this computer and waits until the user clicks one or types a wish, so tell them to look for it. "picture" returns them as a picture, for users who are not at this computer: show it, ask, and then call design_guide with the answer. "random" picks one; use it if the user leaves the choice to you or wants a surprise.',
+      + 'how "window" opens the previews in a window on this computer and waits until the user clicks one or types a wish, so tell them to look for it. "picture" returns them as a picture, for users who are not at this computer: show it, ask, and then call design_guide with the answer. "random" picks one; use it only if the user said to leave the choice to you or wants a surprise.',
     inputSchema: {
       sample,
       styles: z.array(ownStyleSchema).min(1).max(6).optional().describe('Styles you designed from the description of the user. Texts must have a contrast of 4.5, also on the hero'),
@@ -290,7 +290,7 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
   });
 
   server.registerTool('design_guide', {
-    description: 'How to make an app look and feel professionally designed with App Inventor\'s components. With a style, it includes the colours, the rules and an example screen of that style. choose_style returns the same, so call this to read it again, to continue an app whose style is known, or to see the list of styles.',
+    description: 'How to make an app look and feel professionally designed with App Inventor\'s components. With a style, it includes the colours, the rules and an example screen of that style. choose_style returns the same, so call this to read it again, to continue an app whose style is known, or to see the list of styles. For a new app or a redesign, call choose_style instead, so the user picks the style.',
     inputSchema: { style: styleName.optional() },
     annotations: { readOnlyHint: true },
   }, async (a) => {
@@ -642,7 +642,7 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
   });
 
   server.registerTool('app_screen', {
-    description: 'Show what the app started by run_app or connect_companion displays: texts and controls with the pixel position of their centre, and the error if it crashed.',
+    description: 'Show what the app started by run_app or connect_companion displays: texts and controls with the pixel position of their centre, and the error if it crashed. With screenshot, also a picture of the app, so no screenshot of the desktop is needed.',
     inputSchema: { screenshot: z.boolean().default(false).describe('Also return a picture, to judge the layout'), device },
     annotations: { readOnlyHint: true },
   }, async (a) => {
