@@ -4,7 +4,7 @@
 
 Build [MIT App Inventor 2](https://appinventor.mit.edu/) apps by talking to an AI assistant. It designs the screens, puts the blocks together in your own App Inventor account, and tests the app in an Android emulator. [繁體中文說明](README.zh-TW.md)
 
-**Status: early development.** Tested on Windows 11 with Claude Code, the Codex desktop app and LDPlayer 9. Not affiliated with MIT.
+**Status: early development.** Tested on Windows 11 with Claude Code, the Codex desktop app, OpenCode and LDPlayer 9. Not affiliated with MIT.
 
 https://github.com/user-attachments/assets/ca58343b-ba40-4c02-9639-e0c3bdf9059b
 
@@ -36,6 +36,7 @@ The same MCP in the Codex desktop app: one request in Chinese becomes a fitness 
 | Claude desktop app, Cowork | Should work in sessions that run on your computer, not in cloud sessions. Not tested yet |
 | Claude Code in the terminal | Should work. Not tested yet |
 | Codex desktop app | Tested on Windows: installing it from the link, and building and testing a whole app (see the second video) |
+| OpenCode | Tested on Windows with a free OpenCode Zen model: building and testing a whole app |
 | Codex CLI and IDE extension | Should work, since they support local MCP servers. Not tested yet |
 | Other clients with local (stdio) MCP servers | Should work. Not tested yet |
 | claude.ai in the browser, phone apps | Not possible: they cannot reach programs on your computer |
@@ -149,6 +150,26 @@ startup_timeout_sec = 30
 tool_timeout_sec = 900
 ```
 
+#### OpenCode
+
+Add this to `~/.config/opencode/opencode.json`, or to `opencode.json` in a project folder. Run `opencode mcp list` to check that it says `connected`.
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "appinventor": {
+        "type": "local",
+        "command": ["node", "C:/path/to/App-Inventor-2-AI2-MCP/dist/index.js"]
+      }
+    }
+  }
+}
+```
+
+Older versions of OpenCode put the entry directly under `mcp`, without `servers`, and add `"enabled": true`. A model with a small context, such as many local ones, forgets earlier steps while building an app; the free models of OpenCode Zen worked.
+
 #### Other clients
 
 Most take the same JSON as the Claude desktop app.
@@ -201,7 +222,7 @@ If that does not help, [open an issue](https://github.com/PW-Chiu/App-Inventor-2
 
 **Installation file:** the server looks for a new version once a day and tells you when there is one, with the download link; check_setup shows it too. Download the new file and install it the same way. To remove it, uninstall it under Extensions.
 
-**Downloaded project (Claude Code, Codex):** updates itself. Once a day it looks for a new release on GitHub. If there is one, it moves the folder to that release with git and builds it again, and the AI tells you to restart the client. A folder with your own changes is never touched; check_setup then says so. To turn this off, set the environment variable `APPINVENTOR_MCP_UPDATE=off`. To update by hand, quit the AI client, then run this in the folder:
+**Downloaded project (Claude Code, Codex, OpenCode):** updates itself. Once a day it looks for a new release on GitHub. If there is one, it moves the folder to that release with git and builds it again, and the AI tells you to restart the client. A folder with your own changes is never touched; check_setup then says so. To turn this off, set the environment variable `APPINVENTOR_MCP_UPDATE=off`. To update by hand, quit the AI client, then run this in the folder:
 
 ```
 git pull

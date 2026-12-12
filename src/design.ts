@@ -69,6 +69,8 @@ const WORDS: Record<string, Record<string, string>> = {
   length: { automatic: '-1', fill: '-2' },
 };
 
+const TYPEFACES: Record<string, string> = { default: '0', sans: '1', sansserif: '1', serif: '2', mono: '3', monospace: '3' };
+
 /** Converts a friendly value (true, "#FF0000", "fill", "50%") to what .scm files store. */
 export function encodeProperty(editor: string, value: PropertyValue, label: string): string {
   const bad = (expected: string) => new Error(`${label} must be ${expected}, not ${JSON.stringify(value)}.`);
@@ -83,6 +85,13 @@ export function encodeProperty(editor: string, value: PropertyValue, label: stri
     if (hex) return `&H${(hex[2] ?? 'FF').toUpperCase()}${hex[1]!.toUpperCase()}`;
     if (!/^&H[0-9a-f]{8}$/i.test(text)) throw bad('a color such as "#RRGGBB", "#RRGGBBAA" or "&HAARRGGBB"');
     return text;
+  }
+  if (editor === 'typeface') {
+    // 0-3 are the built-in fonts; anything else is read as the name of a font file in the assets.
+    const word = TYPEFACES[text.toLowerCase().replace(/[\s_-]/g, '')];
+    if (word) return word;
+    if (/^[0-3]$/.test(text) || /\.(ttf|otf)$/i.test(text)) return text;
+    throw bad('0 (default), 1 (sans serif), 2 (serif), 3 (monospace) or the name of a .ttf or .otf file among the assets');
   }
   const words = WORDS[editor];
   if (words) {

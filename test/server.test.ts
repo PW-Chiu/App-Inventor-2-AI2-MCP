@@ -83,10 +83,18 @@ it.each([
   [{ op: 'add', type: 'Button', name: 'has space' }, /not a valid name/],
   [{ op: 'add', type: 'Button', properties: { Colour: 'red' } }, /no designer property/],
   [{ op: 'add', type: 'Button', properties: { BackgroundColor: 'red' } }, /must be a color/],
+  [{ op: 'add', type: 'Label', properties: { FontTypeface: 'Georgia' } }, /FontTypeface must be 0 \(default\)/],
   [{ op: 'move', name: 'Row', parent: 'Inner' }, /into itself/],
 ])('rejects the invalid design change %j', async (operation, message) => {
   const setup = [{ op: 'add', type: 'HorizontalArrangement', name: 'Row' }, { op: 'add', type: 'VerticalArrangement', name: 'Inner', parent: 'Row' }];
   await expect(call('edit_components', { file, operations: [...setup, operation] })).rejects.toThrow(message);
+});
+
+it('turns font names into the codes App Inventor uses, and keeps font files', async () => {
+  const fonts = { Serif: '2', 'Sans Serif': '1', monospace: '3', '0': '0', 'Brand.ttf': 'Brand.ttf' };
+  await call('edit_components', { file, operations: Object.keys(fonts).map((f, i) => ({ op: 'add', type: 'Label', name: `L${i}`, properties: { FontTypeface: f } })) });
+  const { screens } = await call('inspect_project', { file });
+  expect(screens[0].children.map((c: { properties: Record<string, string> }) => c.properties.FontTypeface)).toEqual(Object.values(fonts));
 });
 
 it('does not lose changes made at the same time', async () => {

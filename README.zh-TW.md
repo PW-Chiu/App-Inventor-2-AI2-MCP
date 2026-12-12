@@ -4,7 +4,7 @@
 
 用對話的方式，讓 AI 助理幫你做 [MIT App Inventor 2](https://appinventor.mit.edu/) App：它會設計畫面、在你自己的 App Inventor 帳號裡拼積木，再到 Android 模擬器裡測試。[English](README.md)
 
-**狀態：早期開發中。** 已在 Windows 11、Claude Code、Codex 桌面版和雷電模擬器 9 上實測。本專案與 MIT 無關。
+**狀態：早期開發中。** 已在 Windows 11、Claude Code、Codex 桌面版、OpenCode 和雷電模擬器 9 上實測。本專案與 MIT 無關。
 
 https://github.com/user-attachments/assets/ca58343b-ba40-4c02-9639-e0c3bdf9059b
 
@@ -36,6 +36,7 @@ https://github.com/user-attachments/assets/3ddd1e0e-c24d-4691-9c55-41d2880f7c8a
 | Claude 桌面版的 Cowork | 在自己電腦上執行時理論上可用，雲端執行時不行；尚未實測 |
 | 終端機的 Claude Code | 理論上可用，尚未實測 |
 | Codex 桌面版 | 已在 Windows 上實測：照連結自行安裝，並做出和測試完整的 App（見第二支影片） |
+| OpenCode | 已在 Windows 上用 OpenCode Zen 的免費模型實測：做出和測試完整的 App |
 | Codex CLI、IDE 擴充套件 | 它們支援本機 MCP，理論上可用，尚未實測 |
 | 其他支援本機（stdio）MCP 的用戶端 | 理論上可用，尚未實測 |
 | 瀏覽器裡的 claude.ai、手機 App | 不行，它們連不到你電腦上的程式 |
@@ -149,6 +150,26 @@ startup_timeout_sec = 30
 tool_timeout_sec = 900
 ```
 
+#### OpenCode
+
+把下面這段加到 `~/.config/opencode/opencode.json`，或專案資料夾裡的 `opencode.json`。執行 `opencode mcp list`，看到 `connected` 就表示接上了。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "appinventor": {
+        "type": "local",
+        "command": ["node", "C:/path/to/App-Inventor-2-AI2-MCP/dist/index.js"]
+      }
+    }
+  }
+}
+```
+
+舊版 OpenCode 的寫法是把設定直接放在 `mcp` 底下，不加 `servers`，並加上 `"enabled": true`。上下文太短的模型（很多本機模型都是）做 App 時會忘記前面的步驟；OpenCode Zen 的免費模型實測可用。
+
 #### 其他用戶端
 
 大多使用和 Claude 桌面版相同的 JSON。
@@ -201,7 +222,7 @@ https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP
 
 **用安裝檔安裝的：** 每天會檢查一次有沒有新版，有的話會告訴你並附上下載連結，check_setup 也會顯示。下載新的安裝檔，再照同樣的方式安裝一次即可。移除時到「擴充功能」裡解除安裝。
 
-**自己下載專案的（Claude Code、Codex）：** 會自動更新。每天到 GitHub 檢查一次有沒有新版，有的話就用 git 把資料夾更新到那一版並重新建置，AI 會提醒你重新啟動用戶端。如果資料夾裡有你自己改過的檔案，就不會動它，check_setup 會說明原因。不想自動更新時，設定環境變數 `APPINVENTOR_MCP_UPDATE=off`。想自己更新時，先結束 AI 用戶端，再到資料夾中執行：
+**自己下載專案的（Claude Code、Codex、OpenCode）：** 會自動更新。每天到 GitHub 檢查一次有沒有新版，有的話就用 git 把資料夾更新到那一版並重新建置，AI 會提醒你重新啟動用戶端。如果資料夾裡有你自己改過的檔案，就不會動它，check_setup 會說明原因。不想自動更新時，設定環境變數 `APPINVENTOR_MCP_UPDATE=off`。想自己更新時，先結束 AI 用戶端，再到資料夾中執行：
 
 ```
 git pull
