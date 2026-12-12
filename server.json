@@ -9,13 +9,13 @@
     "id": "1490998461"
   },
   "websiteUrl": "https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP/releases/download/v0.4.1/app-inventor-2-mcp.mcpb",
-      "version": "0.4.1",
-      "fileSha256": "eb4b45599e57fbd0c16d013f7c7a26f5dea36ecbe96808ae79b3d4627e99c82d",
+      "identifier": "https://github.com/PW-Chiu/App-Inventor-2-AI2-MCP/releases/download/v0.4.2/app-inventor-2-mcp.mcpb",
+      "version": "0.4.2",
+      "fileSha256": "538461dba0cabcb31d8b4e18ad7e9f0cc9353c40036c2ccf80627ea84492be80",
       "transport": {
         "type": "stdio"
       }
