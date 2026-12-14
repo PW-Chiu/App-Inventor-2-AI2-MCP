@@ -161,14 +161,14 @@ it('reports duplicate handlers and empty sockets', async () => {
 it('understands extensions bundled in a project', async () => {
   const entries = unzipSync(new Uint8Array(await fs.readFile(file)));
   entries['assets/external_comps/com.example.adder/components.json'] = strToU8(JSON.stringify([{
-    type: 'com.example.adder.Adder', name: 'Adder', version: '2', nonVisible: 'true', properties: [], events: [], blockProperties: [],
+    type: 'com.example.adder.Adder', name: 'Adder', version: '2', helpString: 'Adds <b>two</b> numbers.', nonVisible: 'true', properties: [], events: [], blockProperties: [],
     methods: [{ name: 'Add', params: [{ name: 'a', type: 'number' }, { name: 'b', type: 'number' }], returnType: 'number' }],
   }]));
   await fs.writeFile(file, zipSync(entries));
   await call('edit_components', { file, operations: [{ op: 'add', type: 'Adder' }] });
   const result = await call('edit_blocks', { file, operations: [{ op: 'add', blocks: [{ event: 'Screen1.Initialize', do: [{ set: 'Screen1.Title', to: { call: 'Adder1.Add', args: [1, 2] } }] }] }] });
   expect(result.problems).toEqual([]);
-  expect((await call('inspect_project', { file })).extensions).toEqual(['com.example.adder']);
+  expect((await call('inspect_project', { file })).extensions).toEqual([{ extension: 'com.example.adder', components: [{ type: 'Adder', about: 'Adds two numbers.' }] }]);
 });
 
 it('rejects files that are not projects', async () => {

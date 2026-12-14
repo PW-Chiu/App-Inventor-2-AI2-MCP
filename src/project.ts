@@ -168,6 +168,20 @@ export class Project {
     return [...new Set([...this.files.keys()].filter((f) => f.startsWith(EXTENSIONS)).map((f) => f.slice(EXTENSIONS.length).split('/')[0]!))];
   }
 
+  /** Each extension with the component types it adds and what their authors say they do. */
+  extensionComponents(): { extension: string; components: { type: string; about?: string }[] }[] {
+    return this.extensions().map((extension) => {
+      const data = this.files.get(`${EXTENSIONS}${extension}/components.json`) ?? this.files.get(`${EXTENSIONS}${extension}/component.json`);
+      let list: unknown[] = [];
+      try { list = data ? [JSON.parse(decode(data))].flat() : []; } catch { /* damaged; validate() reports it */ }
+      const components = list.flatMap((c: any) => typeof c?.name === 'string' ? [{
+        type: c.name,
+        ...(typeof c.helpString === 'string' && c.helpString.trim() && { about: c.helpString.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300) }),
+      }] : []);
+      return { extension, components };
+    });
+  }
+
   /** Unpacks an .aix file the way App Inventor does. Returns the names of its packages. */
   setExtension(aix: Uint8Array): string[] {
     let entries;

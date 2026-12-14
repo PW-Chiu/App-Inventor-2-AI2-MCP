@@ -280,7 +280,7 @@ The ideas were inspired by [unslop](https://github.com/heydamir/unslop) by Damir
 
 ## Extensions
 
-If the built-in components cannot do something, the assistant can look for an extension. `find_extension` searches MIT's own list and the Extensions category of the App Inventor community, leaving out paid ones unless you ask for them. The list is kept on your computer for a week.
+If the built-in components cannot do something, the assistant first looks at the extensions already in the project, including those you imported yourself on the App Inventor website, and uses them. Only if none fits does it look for one: `find_extension` searches MIT's own list and the Extensions category of the App Inventor community, leaving out paid ones unless you ask for them. The list is kept on your computer for a week.
 
 - Files from MIT and GitHub are downloaded and added after you agree. You are told the source and the Android permissions the extension asks for.
 - Files attached in the community are only for signed-in members. Download those yourself; the assistant then adds them.

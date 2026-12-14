@@ -78,7 +78,7 @@ const reply = (value: unknown) => ({ content: [{ type: 'text' as const, text: ty
 export function createServer(browser = new AppInventorBrowser(), devices = new Devices(), finder = new ExtensionFinder(browser.dataDir), studio = new Studio(browser.dataDir), updater = new Updater(VERSION, { disabled: true })): McpServer {
   const server = new McpServer({ name: 'appinventor-mcp', title: 'App Inventor 2 MCP', version: VERSION, ...icon && { icons: icon } }, {
     instructions: 'Creates and edits MIT App Inventor 2 projects, either as .aia files or directly in the user\'s account. Typical order: create_project or inspect_project, '
-      + 'choose_style (for a new app or a redesign; the user picks a look, and if they describe one in their own words, you design styles for it; never pick one yourself or skip this step unless the user leaves the choice to you), draw_assets, edit_components, block_guide (once), edit_blocks, validate_project. Apps should look professionally designed without the user having to ask: follow the guide that choose_style returns (design_guide shows it again), act on the designHints that edit_components returns, and judge the result in a screenshot from app_screen. If the built-in components cannot do something, look for an extension with find_extension. Every change keeps the previous state as the only backup, so restore_backup undoes just the last change. '
+      + 'choose_style (for a new app or a redesign; the user picks a look, and if they describe one in their own words, you design styles for it; never pick one yourself or skip this step unless the user leaves the choice to you), draw_assets, edit_components, block_guide (once), edit_blocks, validate_project. Apps should look professionally designed without the user having to ask: follow the guide that choose_style returns (design_guide shows it again), act on the designHints that edit_components returns, and judge the result in a screenshot from app_screen. If the built-in components cannot do something, first look at the extensions the project already has, which the user may have added on the website: inspect_project lists them with their components, and describe_component with the project shows their blocks. Only if none fits, search for one with find_extension. Every change keeps the previous state as the only backup, so restore_backup undoes just the last change. '
       + 'For the account, call connect_app_inventor, then list_projects to find a project or upload_project to add a file, and pass "project:<id>" as the file. '
       + 'Such edits appear in the Chrome window, and the result contains the errors and warnings App Inventor itself reports. '
       + 'Each edit takes several seconds to be saved, so combine operations into few calls. '
@@ -153,7 +153,7 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
   });
 
   server.registerTool('inspect_project', {
-    description: 'Show a project: its screens with their component trees, assets and extensions.',
+    description: 'Show a project: its screens with their component trees, assets and extensions. Extensions the user added on the website are included: use their components before looking for new ones.',
     inputSchema: { file, screen: z.string().optional().describe('Limit the result to one screen') },
     annotations: { readOnlyHint: true },
   }, async (a) => {
@@ -163,7 +163,7 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
       name: p.property('name'),
       screens: screens.map((s) => ({ ...describeTree(p.design(s).Properties), topLevelBlocks: topBlocks(p.blocks(s)).length })),
       assets: p.assets(),
-      extensions: p.extensions(),
+      extensions: p.extensionComponents(),
     });
   });
 
@@ -468,7 +468,7 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
   }));
 
   server.registerTool('find_extension', {
-    description: 'Search the web for extensions: MIT\'s own list and the App Inventor community. Use this when the built-in components cannot do what the user wants; check that first with describe_component, because many wishes need no extension. '
+    description: 'Search the web for extensions: MIT\'s own list and the App Inventor community. Use this when the built-in components cannot do what the user wants; check that first with describe_component, because many wishes need no extension. Look also at the extensions the project already has, with inspect_project: the user may have added one on the website. '
       + 'Only titles, tags and short descriptions are searched, so try other words if nothing fits. The first search takes about 15 seconds.',
     inputSchema: {
       words: z.array(z.string()).min(1).describe('English keywords, for example ["pdf", "viewer"]'),
