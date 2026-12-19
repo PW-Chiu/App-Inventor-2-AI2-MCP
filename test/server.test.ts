@@ -203,3 +203,36 @@ it('tests a project of the account or an .aia file, never both', async () => {
   await expect(call('connect_companion', { id: '1', file })).rejects.toThrow(/either id.*or file/);
   await expect(call('save_tests', { tests: [] })).rejects.toThrow(/either id.*or file/);
 });
+
+it('reads APPINVENTOR_WEBSITE', async () => {
+  const { websiteSetting } = await import('../src/server.js');
+  expect([websiteSetting('off'), websiteSetting('0'), websiteSetting('On'), websiteSetting('yes'), websiteSetting(undefined), websiteSetting('')]).toEqual(['file', 'file', 'website', 'website', undefined, undefined]);
+});
+
+it('asks about Chrome before opening it, and keeps it closed without the website', async () => {
+  const { AppInventorBrowser } = await import('../src/browser.js');
+  const open = async (website?: 'website' | 'file') => {
+    const browser = new AppInventorBrowser({ dataDir: dir });
+    const c = new Client({ name: 'test', version: '1' });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await Promise.all([createServer(browser, undefined, undefined, undefined, undefined, website).connect(a), c.connect(b)]);
+    return { browser, c };
+  };
+  const asked = await open();
+  expect(asked.c.getInstructions()).toMatch(/^Before the first other tool.*choose_mode/);
+  await expect(call('list_projects', {}, asked.c)).rejects.toThrow(/Ask the user first.*Chrome window/);
+  // .aia files work before the user has answered.
+  expect((await call('inspect_project', { file }, asked.c)).screens).toBeDefined();
+  expect((await call('check_setup', {}, asked.c)).website).toBe('not chosen yet');
+  expect((await call('choose_mode', { website: false }, asked.c)).mode).toBe('file');
+  await expect(call('connect_app_inventor', {}, asked.c)).rejects.toThrow(/chose to work without Chrome/);
+  await expect(call('inspect_project', { file: 'project:123' }, asked.c)).rejects.toThrow(/chose to work without Chrome/);
+  expect((await call('choose_mode', { website: true }, asked.c)).mode).toBe('website');
+  expect(() => asked.browser.allow()).not.toThrow();
+  await asked.c.close();
+
+  const off = await open('file');
+  expect(off.c.getInstructions()).not.toMatch(/^Before the first other tool/);
+  await expect(call('list_projects', {}, off.c)).rejects.toThrow(/chose to work without Chrome/);
+  await off.c.close();
+});

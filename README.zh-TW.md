@@ -241,7 +241,7 @@ npm run build
 | 積木 | `block_guide` `describe_blocks` `read_blocks` `edit_blocks` |
 | 素材 | `add_asset` `delete_asset` |
 | 擴充套件 | `find_extension` `read_extension` `add_extension` |
-| 設定檢查 | `check_setup` |
+| 設定檢查 | `choose_mode` `check_setup` |
 | 網站 | `connect_app_inventor` `list_projects` `open_project` `upload_project` `download_project` `build_project` |
 | 模擬器 | `list_devices` `run_app` `connect_companion` `app_screen` `app_action` |
 | 測試 | `save_tests` `list_tests` `run_tests` |
@@ -294,6 +294,8 @@ AI 用戶端（例如 Claude） <-- MCP --> appinventor-mcp <-- 本機偵錯連�
 ```
 
 AI 用戶端會在你的電腦上啟動這個伺服器程式，不需要任何瀏覽器擴充套件。
+
+**開不開 Chrome 都可以。** 每次對話開始時，AI 助理會先問你要不要開啟 App Inventor 網站的 Chrome 視窗。開 Chrome 的話，只要登入一次，就能看著設計畫面和程式積木一步步改變。不開 Chrome 也能照常使用：專案是電腦裡的 .aia 檔案，App 本身會透過 AI Companion 顯示在模擬器或手機上，只是看不到網站上的設計畫面和程式積木。隨時跟 AI 助理說一聲就能切換。不想每次被問，可以設定環境變數 `APPINVENTOR_WEBSITE=off`（一律不開 Chrome）或 `APPINVENTOR_WEBSITE=on`（一律可以開）。
 
 `connect_app_inventor` 會用 `~/.appinventor-mcp` 裡的獨立設定檔開啟 Chrome，與日常瀏覽器分開。第一次需要在那裡手動登入。伺服器不會接觸你的密碼，也只在工具執行時才連線這個視窗。
 

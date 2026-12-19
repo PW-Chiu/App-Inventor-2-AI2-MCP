@@ -24,7 +24,7 @@ import { iconNames } from './shapes.js';
 import { ART_KINDS, type Look, getStyle, isStyleName, lookName, styleNames } from './styles.js';
 import { LANGUAGES, Studio } from './studio.js';
 
-export const VERSION = '0.5.0';
+export const VERSION = '0.5.1';
 
 /** For clients that show a picture for each server. */
 const icon = (() => {
@@ -76,9 +76,29 @@ const testStep = z.discriminatedUnion('op', [...actions,
 
 const reply = (value: unknown) => ({ content: [{ type: 'text' as const, text: typeof value === 'string' ? value : JSON.stringify(value) }] });
 
-export function createServer(browser = new AppInventorBrowser(), devices = new Devices(), finder = new ExtensionFinder(browser.dataDir), studio = new Studio(browser.dataDir), updater = new Updater(VERSION, { disabled: true })): McpServer {
+/** Whether the App Inventor website may be used, from APPINVENTOR_WEBSITE; undefined means the user is asked. */
+export function websiteSetting(value: string | undefined): 'website' | 'file' | undefined {
+  if (/^(0|off|false|no)$/i.test(value ?? '')) return 'file';
+  if (/^(1|on|true|yes)$/i.test(value ?? '')) return 'website';
+  return undefined;
+}
+
+const MODE_QUESTION = 'Should a Chrome window with the App Inventor website be opened? '
+  + 'With Chrome, the user signs in to App Inventor once and can watch the Designer and the Blocks change in that window. '
+  + 'Without Chrome, everything else works too: projects are .aia files on this computer, and the app itself is shown in the emulator or on the phone through the AI Companion, only the website\'s Designer and Blocks are not visible. '
+  + 'This can be changed at any time.';
+
+export function createServer(browser = new AppInventorBrowser(), devices = new Devices(), finder = new ExtensionFinder(browser.dataDir), studio = new Studio(browser.dataDir), updater = new Updater(VERSION, { disabled: true }), website = websiteSetting(process.env.APPINVENTOR_WEBSITE)): McpServer {
+  /** 'website': Chrome may be used. 'file': only .aia files. Undefined: the user has not been asked yet. */
+  let mode = website;
+  browser.allow = () => {
+    if (mode === 'website') return;
+    if (mode === 'file') throw new Error('The user chose to work without Chrome, so the App Inventor website and projects from the account cannot be used. Work with an .aia file instead (create_project, or a file of the user\'s) and test it with connect_companion and file. If the user wants the website after all, call choose_mode with website: true.');
+    throw new Error(`Ask the user first, in their language: ${MODE_QUESTION} Then call choose_mode with the answer, and call this tool again if they want Chrome.`);
+  };
   const server = new McpServer({ name: 'appinventor-mcp', title: 'App Inventor 2 MCP', version: VERSION, ...icon && { icons: icon } }, {
-    instructions: 'Creates and edits MIT App Inventor 2 projects, either as .aia files or directly in the user\'s account. Typical order: create_project or inspect_project, '
+    instructions: (mode ? '' : `Before the first other tool, unless the user already said whether they want the website, ask them, in their language and in your own words: ${MODE_QUESTION} Then call choose_mode with the answer. `)
+      + 'Creates and edits MIT App Inventor 2 projects, either as .aia files or directly in the user\'s account. Typical order: create_project or inspect_project, '
       + 'choose_style (for a new app or a redesign; the user picks a look, and if they describe one in their own words, you design styles for it; never pick one yourself or skip this step unless the user leaves the choice to you), draw_assets, edit_components, block_guide (once), edit_blocks, validate_project. Apps should look professionally designed without the user having to ask: follow the guide that choose_style returns (design_guide shows it again), act on the designHints that edit_components returns, and judge the result in a screenshot from app_screen. If the built-in components cannot do something, first look at the extensions the project already has, which the user may have added on the website: inspect_project lists them with their components, and describe_component with the project shows their blocks. Only if none fits, search for one with find_extension. Every change keeps the previous state as the only backup, so restore_backup undoes just the last change. '
       + 'For the account, call connect_app_inventor, then list_projects to find a project or upload_project to add a file, and pass "project:<id>" as the file. '
       + 'Such edits appear in the Chrome window, and the result contains the errors and warnings App Inventor itself reports. '
@@ -536,11 +556,22 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
 
   // --- website
 
+  server.registerTool('choose_mode', {
+    description: `Set whether this conversation uses the App Inventor website in a Chrome window. Call it at the start with the user's answer to this question: ${MODE_QUESTION} `
+      + 'Also call it when the user wants to switch. Without the website, tools for the account, such as connect_app_inventor, list_projects and "project:<id>", are refused.',
+    inputSchema: { website: z.boolean().describe('true: open Chrome and use the website. false: work only with .aia files, without Chrome') },
+  }, async (a) => {
+    mode = a.website ? 'website' : 'file';
+    return reply(a.website
+      ? { mode, next: 'Call connect_app_inventor; the user signs in by hand in the Chrome window, once.' }
+      : { mode, next: 'Work with .aia files: create_project for a new app, or the path of a file of the user\'s. Test with connect_companion and file. Chrome stays closed.' });
+  });
+
   server.registerTool('check_setup', {
     description: 'Check what this server needs: Node.js, Google Chrome, the App Inventor website, the sign-in, running emulators and MIT AI2 Companion in them. '
       + 'Opens no window and changes nothing. Use it right after installation, when the user asks whether everything is ready, or when a tool fails for a reason outside the project.',
     annotations: { readOnlyHint: true },
-  }, async () => reply(await checkSetup({
+  }, async () => reply({ website: mode ?? 'not chosen yet', ...await checkSetup({
     node: process.version,
     chrome: async () => process.env.CHROME_PATH && await exists(process.env.CHROME_PATH) ? process.env.CHROME_PATH : findChrome(),
     site: () => browser.reachable(),
@@ -548,7 +579,7 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
     devices: () => devices.find(),
     hasCompanion: (id) => devices.hasCompanion(id),
     update: () => updater.status(),
-  }, VERSION)));
+  }, VERSION) }));
 
   server.registerTool('connect_app_inventor', {
     description: 'Open the App Inventor website in a dedicated Chrome window and report whether the user is signed in. If not, the user signs in there by hand, once. '

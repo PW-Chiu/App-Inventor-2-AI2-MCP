@@ -204,7 +204,7 @@ describe.skipIf(!chrome)('website tools', () => {
     browser = new AppInventorBrowser({ url: `http://127.0.0.1:${(site.address() as AddressInfo).port}/`, dataDir: dir, chromePath: chrome!, extraArgs: ['--headless=new'], timeout: 3000, settle: 300 });
     client = new Client({ name: 'test', version: '1' });
     const [a, b] = InMemoryTransport.createLinkedPair();
-    await Promise.all([createServer(browser, new Devices(async (args) => adb(args), 1, async () => undefined, { survey: async () => ({ programs: [], ports: [] }), raise: async () => {} })).connect(a), client.connect(b)]);
+    await Promise.all([createServer(browser, new Devices(async (args) => adb(args), 1, async () => undefined, { survey: async () => ({ programs: [], ports: [] }), raise: async () => {} }), undefined, undefined, undefined, 'website').connect(a), client.connect(b)]);
   }, 30_000);
 
   afterAll(async () => {

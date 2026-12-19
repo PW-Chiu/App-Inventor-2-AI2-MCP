@@ -78,6 +78,8 @@ export class AppInventorBrowser {
   private readonly timeout: number;
   private readonly settle: number;
   private queue: Promise<unknown> = Promise.resolve();
+  /** Called before anything that needs the website or opens Chrome. Throws to refuse. */
+  allow: () => void = () => undefined;
 
   constructor(private readonly options: BrowserOptions = {}) {
     this.base = new URL(options.url ?? process.env.APPINVENTOR_URL ?? DEFAULT_URL);
@@ -819,6 +821,7 @@ export class AppInventorBrowser {
   }
 
   private exclusive<T>(run: () => Promise<T>): Promise<T> {
+    try { this.allow(); } catch (e) { return Promise.reject(e); }
     const result = this.queue.then(run);
     this.queue = result.catch(() => undefined);
     return result;

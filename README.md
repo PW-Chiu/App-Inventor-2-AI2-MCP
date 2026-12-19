@@ -241,7 +241,7 @@ To remove it, delete the `appinventor` entry from the configuration, then the fo
 | Blocks | `block_guide` `describe_blocks` `read_blocks` `edit_blocks` |
 | Assets | `add_asset` `delete_asset` |
 | Extensions | `find_extension` `read_extension` `add_extension` |
-| Setup | `check_setup` |
+| Setup | `choose_mode` `check_setup` |
 | Website | `connect_app_inventor` `list_projects` `open_project` `upload_project` `download_project` `build_project` |
 | Emulator | `list_devices` `run_app` `connect_companion` `app_screen` `app_action` |
 | Tests | `save_tests` `list_tests` `run_tests` |
@@ -294,6 +294,8 @@ AI client (such as Claude) <-- MCP --> appinventor-mcp <-- local debugging port 
 ```
 
 The AI client starts this server as a program on your computer. No browser extension is involved.
+
+**With or without Chrome.** At the start of a conversation the assistant asks whether to open a Chrome window with the website. With Chrome you sign in once and can watch the Designer and the Blocks change. Without Chrome everything else still works: projects are .aia files on your computer, and the app itself appears in the emulator or on your phone through the AI Companion; you only do not see the website's Designer and Blocks. You can switch at any time by telling the assistant. To skip the question, set the environment variable `APPINVENTOR_WEBSITE=off` (never open Chrome) or `APPINVENTOR_WEBSITE=on` (always allow it).
 
 `connect_app_inventor` opens Chrome with its own profile in `~/.appinventor-mcp`, separate from your everyday browser. Sign in there by hand once. The server never handles your password, and it only attaches to the window while a tool is running.
 
