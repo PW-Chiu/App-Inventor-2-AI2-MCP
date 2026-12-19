@@ -19,8 +19,8 @@ The same MCP in the Codex desktop app: one request in Chinese becomes a fitness 
 - **Create and edit apps**: screens, components, blocks and assets, in your App Inventor account or in `.aia` files.
 - **Watch it work**: components and blocks appear one by one in the App Inventor window, mostly without reloading the page.
 - **Designed, not generated**: describe the look you want and choose from styles designed for it, or take one of six built-in ones, all with previews of your own app. Pictures and icons are drawn to match, and colours, spacing and buttons are checked automatically.
-- **Test in an emulator**: connects MIT AI2 Companion by itself, then reads the screen, taps, types and swipes.
-- **Or test on your own phone**: without an emulator, it shows the AI Companion's QR code for you to scan.
+- **Test in an emulator**: connects MIT AI2 Companion by itself, then reads the screen, taps, types and swipes. `.aia` files run there directly, without the App Inventor website or an account.
+- **Or test on your own phone**: without an emulator, it shows the AI Companion's QR code for you to scan, or for an `.aia` file a code to type in.
 - **Repeat tests automatically**: saves tests of your app and runs them all again after a change, quietly or, if you ask to see it, in front of you.
 - **Write the documentation**: a PDF or web page with screenshots, pictures of the blocks and explanations, for homework or teaching.
 - **Find extensions**: searches MIT's list and the App Inventor community for free extensions.
@@ -54,7 +54,7 @@ The same MCP in the Codex desktop app: one request in Chinese becomes a fitness 
 
 Running emulators are found automatically on Windows. If you try one that is not tested yet, please open an issue and say how it went.
 
-**No emulator?** Use your own phone with MIT AI2 Companion. If no emulator is found, the assistant opens the QR code in the Chrome window and stops there; scan it with the Companion. Later changes to components and blocks appear on the phone by themselves, but the assistant cannot see or control the phone, so you test the app yourself.
+**No emulator?** Use your own phone with MIT AI2 Companion. If no emulator is found, the assistant opens the QR code in the Chrome window and stops there; scan it with the Companion. Later changes to components and blocks appear on the phone by themselves, but the assistant cannot see or control the phone, so you test the app yourself. For an `.aia` file, the assistant gives you a code instead: type it into the Companion and tap "Connect with code". The phone only needs internet access, not the same Wi-Fi.
 
 ## Installation
 
@@ -316,6 +316,7 @@ Start your emulator and turn on ADB debugging (LDPlayer: Settings > Other settin
 - On Windows, running instances of LDPlayer, NoxPlayer, BlueStacks, MuMu Player, MEmu and the Android Studio emulator are found automatically. Only LDPlayer has been tested so far; please report problems with the others. If yours is not found, run `adb connect` with its address.
 - Starting an app switches to the emulator's window once (Windows only). It is not pinned: click another window and the emulator goes behind it.
 - Projects are tested through MIT's AI Companion, so install MIT AI2 Companion in the emulator. `connect_companion` gets the six-letter code from the Chrome window and enters it in the emulator. While connected, edits to components and blocks appear in the app by themselves; an edit that reloads the page ends the connection, so connect again. Without an emulator, or if you ask for it, it shows the QR code for your own phone instead.
+- An `.aia` file needs neither Chrome nor an account: `connect_companion` with `file` sends the project, its media files and its extensions straight to the Companion, in the same YAIL code the website would send. Edits to the file appear in the app within a second, and saved tests work for files too. This uses App Inventor's own code generator and the connection the website opens (WebRTC through MIT's rendezvous server), and needs Node.js 22 or newer.
 - It only reads and controls the app it started, plus Android's own dialogs such as permission requests.
 - In LDPlayer, text in any language can be typed. Other emulators only accept English letters, digits and common symbols.
 - While a text box has the focus, reading the screen may move the focus elsewhere.

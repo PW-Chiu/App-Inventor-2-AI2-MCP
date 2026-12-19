@@ -12,7 +12,8 @@ import { blocksUsing, decodeBlocks, encodeBlocks, insertBlocks, languageVersion,
 import { addComponent, checkComponentName, describeTree, findComponent, moveComponent, removeComponent, setProperties, walkComponents } from './design.js';
 import { ExtensionFinder } from './extensions.js';
 import { Devices, NoEmulator } from './device.js';
-import { FlowStore, describeStep, runFlow, type FlowResult } from './flows.js';
+import { DirectSession } from './direct.js';
+import { FlowStore, describeStep, fileKey, runFlow, type FlowResult } from './flows.js';
 import { manualHtml } from './manual.js';
 import { BLOCK_GUIDE } from './guide.js';
 import { Project, backUp, exclusive, exists, listBackups, projectPath, readBackup, replaceFile, writeProject } from './project.js';
@@ -23,7 +24,7 @@ import { iconNames } from './shapes.js';
 import { ART_KINDS, type Look, getStyle, isStyleName, lookName, styleNames } from './styles.js';
 import { LANGUAGES, Studio } from './studio.js';
 
-export const VERSION = '0.4.3';
+export const VERSION = '0.5.0';
 
 /** For clients that show a picture for each server. */
 const icon = (() => {
@@ -82,7 +83,7 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
       + 'For the account, call connect_app_inventor, then list_projects to find a project or upload_project to add a file, and pass "project:<id>" as the file. '
       + 'Such edits appear in the Chrome window, and the result contains the errors and warnings App Inventor itself reports. '
       + 'Each edit takes several seconds to be saved, so combine operations into few calls. '
-      + 'To test a project from the account, always use connect_companion, which shows it in an Android emulator through MIT\'s AI Companion, and then app_action and app_screen, whose screenshot shows the app: no screenshots of the desktop or other computer control are needed. Without an emulator it shows a QR code for the user\'s own phone; then stop and let the user test. '
+      + 'To test a project, always use connect_companion: with id for a project from the account, with file for an .aia file, which then needs neither the website nor an account. It shows the app in an Android emulator through MIT\'s AI Companion; then use app_action and app_screen, whose screenshot shows the app: no screenshots of the desktop or other computer control are needed. Without an emulator the user connects their own phone; then stop and let the user test. '
       + 'If the user wants the whole app tested, write tests for all its functions with save_tests and run them with run_tests: quietly, unless they ask to see it. '
       + 'Write all texts that the app shows in the language the user wants for it. Chinese texts must be in Traditional Chinese (Taiwan usage), also when the conversation is in Simplified Chinese. '
       + 'Use build_project and run_app only if the user asks for an installable app (APK). '
@@ -93,6 +94,25 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
     const id = remoteId(target);
     return id ? Project.parse((await browser.downloadProject(id)).data) : Project.open(target);
   };
+
+  /** An .aia file running in the AI Companion without the website, started by connect_companion. */
+  let direct: DirectSession | undefined;
+  /** Shows a changed .aia file in the Companion, if it is the one running there. */
+  const showChange = async (full: string, project: Project) => {
+    if (!direct || direct.closed || direct.file !== full) return {};
+    try {
+      const problems = await direct.update(project);
+      return problems.length ? { companion: problems } : {};
+    } catch (e) {
+      return { companion: [{ level: 'error', message: `The app in the AI Companion could not be updated: ${(e as Error).message} Call connect_companion again.` }] };
+    }
+  };
+  /** Errors that an .aia file running in the Companion reported, such as a failing block. */
+  const appErrors = () => {
+    const errors = direct && !direct.closed ? direct.takeErrors() : [];
+    return errors.length ? { appErrors: errors } : {};
+  };
+  const showFile = async (full: string, data: Uint8Array) => (direct?.file === full ? showChange(full, Project.parse(data)) : {});
 
   /** The path whose backup folder is used. For projects in the account, no file exists at the path itself. */
   const storePath = (target: string) => {
@@ -123,7 +143,7 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
       const project = await Project.open(full);
       const result = await change(project);
       const backup = await writeProject(full, project.toBytes());
-      return reply({ ...result, problems: project.validate(), backup });
+      return reply({ ...result, problems: project.validate(), backup, ...await showChange(full, project) });
     });
   };
 
@@ -149,7 +169,7 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
     const full = projectPath(a.file);
     const project = Project.create(a.name ?? path.basename(full, path.extname(full)), a.title);
     if (await exists(full)) await requireConsent(`${full} already exists and would be overwritten (a backup is kept).`, a.confirm);
-    return exclusive(full, async () => reply({ file: full, backup: await writeProject(full, project.toBytes()) }));
+    return exclusive(full, async () => reply({ file: full, backup: await writeProject(full, project.toBytes()), ...await showChange(full, project) }));
   });
 
   server.registerTool('inspect_project', {
@@ -578,7 +598,7 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
     }
     const full = target;
     if (await exists(full)) await requireConsent(`${full} already exists and would be overwritten (a backup is kept).`, a.confirm);
-    return exclusive(full, async () => reply({ project, file: full, size: data.length, screens, backup: await writeProject(full, data) }));
+    return exclusive(full, async () => reply({ project, file: full, size: data.length, screens, backup: await writeProject(full, data), ...await showFile(full, data) }));
   });
 
   server.registerTool('build_project', {
@@ -620,27 +640,52 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
   });
 
   server.registerTool('connect_companion', {
-    description: 'The normal way to test: run a project from the account live in MIT\'s AI Companion app, without building an .apk file. Starts "Connect > AI Companion" in the Chrome window, enters the six-letter code in the emulator and returns what the app shows. If no emulator is found, it leaves the QR code on the screen for the user to scan with their own phone. Afterwards app_screen and app_action work as usual, and edits appear in the app by themselves. If an edit does not, or the connection is lost, call this again. Never open App Inventor in another browser for this.',
+    description: 'The normal way to test: run a project live in MIT\'s AI Companion app, without building an .apk file. '
+      + 'For a project from the account (id), it starts "Connect > AI Companion" in the Chrome window. For an .aia file (file), it needs neither the website nor an account: the project goes straight to the Companion, with its media files and extensions. '
+      + 'It enters the six-letter code in the emulator and returns what the app shows. If no emulator is found, the user connects their own phone instead. Afterwards app_screen and app_action work as usual, and edits appear in the app by themselves. If an edit does not, or the connection is lost, call this again. Never open App Inventor in another browser for this.',
     inputSchema: {
-      id: projectId,
-      byHand: z.boolean().default(false).describe('Show the QR code for the user\'s own phone, even if an emulator is running'),
+      id: projectId.optional(),
+      file: localFile.optional().describe('Absolute path of an .aia file, instead of id'),
+      byHand: z.boolean().default(false).describe('Connect the user\'s own phone, even if an emulator is running'),
       device,
     },
   }, async (a) => {
-    // Without an emulator, the user's own phone takes over: show the QR code and stop there.
+    if ((a.id === undefined) === (a.file === undefined)) throw new Error('Give either id, for a project in the account, or file, for an .aia file.');
+    // Without an emulator, the user's own phone takes over: show the code and stop there.
     const target = a.byHand ? undefined : await devices.companionDevice(a.device).catch((e: unknown) => {
       if (e instanceof NoEmulator) return e;
       throw e;
     });
+    if (a.file !== undefined) {
+      const full = projectPath(a.file);
+      const project = await Project.open(full);
+      await direct?.close().catch(() => undefined);
+      direct = undefined;
+      if (target && !(target instanceof NoEmulator)) {
+        const { session, problems } = await DirectSession.start(full, project, (code) => devices.enterCode(target, code));
+        direct = session;
+        return reply({ connected: true, device: target, problems, ...await devices.screen(target) });
+      }
+      let shown!: (code: string) => void;
+      const code = new Promise<string>((resolve) => { shown = resolve; });
+      // The user types the code on the phone; the connection is made in the background.
+      DirectSession.start(full, project, async (c) => shown(c), 10 * 60_000).then(({ session }) => { direct = session; }, () => undefined);
+      return reply({
+        connected: false, code: await code, ...target instanceof NoEmulator && { emulator: target.message },
+        next: `${target ? 'No emulator was found. ' : ''}Tell the user: open MIT AI2 Companion on the phone, type this code into its box and tap "connect with code". The phone needs internet access, but not the same Wi-Fi as the computer. The app appears a few seconds later. `
+          + 'Then stop and wait for the user. Do not call connect_companion again, because that makes this code invalid, and do not use app_screen or app_action: the phone cannot be seen or controlled from here, so ask the user what it shows. Edits to the file still appear on the phone by themselves.',
+      });
+    }
+    const id = a.id!;
     if (!target || target instanceof NoEmulator) {
-      const { code, problems } = await browser.connectCompanion(a.id);
+      const { code, problems } = await browser.connectCompanion(id);
       return reply({
         connected: false, code, problems, ...target instanceof NoEmulator && { emulator: target.message },
         next: `${target ? 'No emulator was found, so the QR code for a phone is shown instead. ' : ''}Tell the user: the Chrome window shows a QR code; open MIT AI2 Companion on the phone and scan it, or enter the code. If it does not connect, put the phone and the computer into the same Wi-Fi. `
           + 'Then stop and wait for the user. Do not call connect_companion again, because that makes this code invalid, and do not use app_screen or app_action: the phone cannot be seen or controlled from here, so ask the user what it shows. Edits to components and blocks still appear on the phone by themselves.',
       });
     }
-    const { problems } = await browser.connectCompanion(a.id, (code) => devices.enterCode(target, code));
+    const { problems } = await browser.connectCompanion(id, (code) => devices.enterCode(target, code));
     return reply({ connected: true, device: target, problems, ...await devices.screen(target) });
   });
 
@@ -649,7 +694,7 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
     inputSchema: { screenshot: z.boolean().default(false).describe('Also return a picture, to judge the layout'), device },
     annotations: { readOnlyHint: true },
   }, async (a) => {
-    const shown = reply(await devices.screen(a.device));
+    const shown = reply({ ...await devices.screen(a.device), ...appErrors() });
     if (!a.screenshot) return shown;
     return { content: [...shown.content, { type: 'image' as const, mimeType: 'image/png', data: (await devices.screenshot(a.device)).toString('base64') }] };
   });
@@ -660,40 +705,49 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
       actions: z.array(action).min(1),
       device,
     },
-  }, async (a) => reply(await devices.act(a.actions, a.device)));
+  }, async (a) => reply({ ...await devices.act(a.actions, a.device), ...appErrors() }));
 
   // --- saved tests
 
   const flows = new FlowStore(browser.dataDir);
+  const testFile = localFile.optional().describe('Absolute path of an .aia file, instead of id');
+  /** Tests belong to a project of the account or to an .aia file. */
+  const testKey = (a: { id?: string | undefined; file?: string | undefined }) => {
+    if ((a.id === undefined) === (a.file === undefined)) throw new Error('Give either id, for a project in the account, or file, for an .aia file.');
+    return a.id ?? fileKey(projectPath(a.file!));
+  };
 
   server.registerTool('save_tests', {
-    description: 'Save tests of a project from the account, which run_tests repeats whenever needed. A test uses the app like a person and checks what it shows. Cover every function of the app, also wrong input such as an empty text box. '
+    description: 'Save tests of a project, which run_tests repeats whenever needed. A test uses the app like a person and checks what it shows. Cover every function of the app, also wrong input such as an empty text box. '
       + 'Try the steps with app_action first, because the texts must match exactly. Each test starts on Screen1 of a freshly started app, but data the app has stored (TinyDB, files, cloud) stays: end each test by removing what it added, or make it work with leftovers. Never let a test delete or change real data of the user.',
     inputSchema: {
-      id: projectId,
+      id: projectId.optional(),
+      file: testFile,
       tests: z.array(z.object({ name: z.string().min(1).describe('Short, in the user\'s language, for example "Add a task"'), steps: z.array(testStep).min(1).max(40) })).default([]).describe('Tests with an existing name replace it'),
       remove: z.array(z.string()).default([]).describe('Names of tests to delete'),
     },
-  }, async (a) => reply({ tests: (await flows.save(a.id, a.tests, a.remove)).map((f) => f.name) }));
+  }, async (a) => reply({ tests: (await flows.save(testKey(a), a.tests, a.remove)).map((f) => f.name) }));
 
   server.registerTool('list_tests', {
     description: 'Show the saved tests of a project with their steps.',
-    inputSchema: { id: projectId },
+    inputSchema: { id: projectId.optional(), file: testFile },
     annotations: { readOnlyHint: true },
-  }, async (a) => reply({ tests: await flows.list(a.id) }));
+  }, async (a) => reply({ tests: await flows.list(testKey(a)) }));
 
   server.registerTool('run_tests', {
     description: 'Run the saved tests of a project in the emulator and report which ones fail. By default this happens quietly, without bringing any window to the front. '
       + 'Set show only if the user wants to watch: the emulator then comes to the front, a window beside it ticks off the steps, and everything runs more slowly. Run the tests again after every change to a tested app.',
     inputSchema: {
-      id: projectId,
+      id: projectId.optional(),
+      file: testFile,
       names: z.array(z.string()).optional().describe('Only these tests. Omit to run all'),
       show: z.boolean().default(false).describe('Let the user watch. Only if they asked to see it'),
       language: z.enum(LANGUAGES).default('zh-TW').describe('Language of the window: zh-TW for everyone who speaks Chinese'),
       device,
     },
   }, async (a) => {
-    const all = await flows.list(a.id);
+    const all = await flows.list(testKey(a));
+    const full = a.file === undefined ? undefined : projectPath(a.file);
     if (!all.length) throw new Error('This project has no saved tests yet. Look at the app with inspect_project, read_blocks and connect_companion, then write tests with save_tests.');
     const unknown = a.names?.find((n) => !all.some((f) => f.name === n));
     if (unknown !== undefined) throw new Error(`There is no test "${unknown}". Tests: ${all.map((f) => f.name).join(', ')}.`);
@@ -701,7 +755,7 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
     const target = await devices.companionDevice(a.device, false).catch((e: unknown) => {
       throw e instanceof NoEmulator ? new Error(`Tests need an emulator. ${e.message} On their own phone, the user can only test by hand, with connect_companion.`) : e;
     });
-    const name = (await browser.listProjects()).find((p) => p.id === a.id)?.name ?? a.id;
+    const name = full ? path.basename(full, path.extname(full)) : (await browser.listProjects()).find((p) => p.id === a.id)?.name ?? a.id!;
     if (a.show) await devices.companionDevice(target);
     // The window is a bonus: without it, the tests are still worth running.
     const view = a.show ? await studio.showRun(name, chosen, a.language).catch((e: unknown) => { console.error(`The test window could not be shown: ${(e as Error).message}`); return undefined; }) : undefined;
@@ -712,8 +766,14 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
       // Clients do not wait for ever.
       if (i && Date.now() - started > 90_000) break;
       const run = () => runFlow(devices, target, flow, { ...a.show && { pause: 900 }, ...view && { onStep: (s: number) => view.step(i, s) } });
-      const connect = () => browser.connectCompanion(a.id, (code) => devices.enterCode(target, code));
-      const restarted = results.at(-1)?.passed && await browser.restartInCompanion(a.id);
+      const connect = async () => {
+        if (!full) return browser.connectCompanion(a.id!, (code) => devices.enterCode(target, code));
+        await direct?.close().catch(() => undefined);
+        direct = (await DirectSession.start(full, await Project.open(full), (code) => devices.enterCode(target, code))).session;
+      };
+      const restart = async () => (full ? direct?.file === full && !direct.closed && await direct.restart() !== undefined : browser.restartInCompanion(a.id!));
+      // An .aia file that is already running only needs a restart, which starts it afresh just as well.
+      const restarted = (results.at(-1)?.passed || (full && !i)) && await restart();
       if (!restarted) await connect();
       let result = await run();
       // Something of the test before may have been left, such as an open dialog. Only a fresh start proves a failure.
@@ -823,7 +883,7 @@ export function createServer(browser = new AppInventorBrowser(), devices = new D
     return exclusive(full, async () => {
       const { name, data } = await readBackup(full);
       await requireConsent(`${full} would be replaced with the backup ${name}.`, a.confirm);
-      return reply({ restored: name, backup: await writeProject(full, data) });
+      return reply({ restored: name, backup: await writeProject(full, data), ...await showFile(full, data) });
     });
   });
 

@@ -197,3 +197,9 @@ it('adds extensions and rejects damaged ones', async () => {
   await call('add_extension', { file, source: aix('BarOld') });
   await expect(call('add_extension', { file, source: aix('FooBar') })).rejects.toThrow(/com\.example\.Bar is already in the project/);
 });
+
+it('tests a project of the account or an .aia file, never both', async () => {
+  await expect(call('connect_companion', {})).rejects.toThrow(/either id.*or file/);
+  await expect(call('connect_companion', { id: '1', file })).rejects.toThrow(/either id.*or file/);
+  await expect(call('save_tests', { tests: [] })).rejects.toThrow(/either id.*or file/);
+});

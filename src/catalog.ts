@@ -11,10 +11,15 @@ export interface PropertyInfo {
   set?: boolean;
   /** Designer editor type; absent when the property cannot be set in the designer. */
   designer?: string;
+  /** Default value that goes to the Companion even when unchanged (alwaysSend). */
+  sent?: string;
 }
-export interface MethodInfo { params: Param[]; returns?: string }
+/** `waits`: the method hands its result over later (a Continuation in Java). */
+export interface MethodInfo { params: Param[]; returns?: string; waits?: boolean }
 export interface ComponentInfo {
   version: number;
+  /** Java class of an extension; built-in components are in com.google.appinventor.components.runtime. */
+  className?: string;
   category: string;
   nonVisible?: boolean;
   properties: Record<string, PropertyInfo>;
@@ -66,8 +71,29 @@ export function suggest(name: string, candidates: Iterable<string>): string {
 }
 
 /** Built-in components plus any extensions bundled in one project. */
+/** A dropdown that an extension defines itself, as its descriptor gives it. */
+export interface ExtensionOptions { className: string; underlyingType: string; options: { name: string; value: string }[] }
+
 export class Catalog {
   private readonly extensions = new Map<string, ComponentInfo>();
+  /** Dropdowns of the extensions, by key. */
+  readonly optionLists = new Map<string, ExtensionOptions>();
+
+  /** Finds every OPTION_LIST helper, wherever the descriptor puts it. */
+  private collectOptions(node: unknown): void {
+    if (Array.isArray(node)) { for (const n of node) this.collectOptions(n); return; }
+    if (!node || typeof node !== 'object') return;
+    const n = node as Record<string, any>;
+    const data = n.type === 'OPTION_LIST' && n.data;
+    if (data && typeof data.key === 'string' && Array.isArray(data.options) && !this.optionLists.has(data.key)) {
+      this.optionLists.set(data.key, {
+        className: String(data.className ?? ''),
+        underlyingType: String(data.underlyingType ?? 'java.lang.String'),
+        options: data.options.map((o: any) => ({ name: String(o.name), value: String(o.value ?? o.name) })),
+      });
+    }
+    for (const v of Object.values(n)) this.collectOptions(v);
+  }
 
   get(type: string): ComponentInfo | undefined {
     return this.extensions.get(type) ?? (Object.hasOwn(components, type) ? components[type] : undefined);
@@ -82,6 +108,7 @@ export class Catalog {
     for (const raw of Array.isArray(descriptor) ? descriptor : [descriptor]) {
       const d = raw as Record<string, any>;
       if (typeof d?.name !== 'string') continue;
+      this.collectOptions(d);
       const properties: Record<string, PropertyInfo> = {};
       for (const p of d.blockProperties ?? []) {
         const rw = String(p.rw ?? '');
@@ -91,15 +118,22 @@ export class Catalog {
           ...((rw === 'read-write' || rw === 'write-only') && { set: true }),
         };
       }
-      for (const p of d.properties ?? []) (properties[p.name] ??= { type: 'text' }).designer = String(p.editorType ?? 'string');
+      for (const p of d.properties ?? []) {
+        const info = (properties[p.name] ??= { type: 'text' });
+        info.designer = String(p.editorType ?? 'string');
+        // The website tests alwaysSend for truth, and descriptors often write it as the text "false",
+        // so such properties are sent as well.
+        if (p.alwaysSend) info.sent = String(p.defaultValue ?? '');
+      }
       this.extensions.set(d.name, {
         version: Number(d.version) || 1,
+        ...(typeof d.type === 'string' && { className: d.type }),
         category: 'extension',
         ...(String(d.nonVisible) === 'true' && { nonVisible: true }),
         properties,
         events: Object.fromEntries((d.events ?? []).map((e: any) => [e.name, e.params ?? []])),
         methods: Object.fromEntries((d.methods ?? []).map((m: any) => [m.name, {
-          params: m.params ?? [], ...(m.returnType && { returns: String(m.returnType) }),
+          params: m.params ?? [], ...(m.returnType && { returns: String(m.returnType) }), ...(String(m.continuation) === 'true' && { waits: true }),
         }])),
       });
     }

@@ -1,6 +1,6 @@
 {
   "name": "appinventor-mcp",
-  "version": "0.4.3",
+  "version": "0.5.0",
   "description": "MCP server for creating, editing, building and testing MIT App Inventor 2 apps",
   "license": "MIT",
   "repository": {
@@ -42,6 +42,7 @@
     "@xmldom/xmldom": "^0.9.12",
     "fflate": "^0.8.4",
     "playwright-core": "^1.65.2",
+    "werift": "^0.29.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {

@@ -164,6 +164,11 @@ export class Project {
     this.files.delete(`assets/${name}`);
   }
 
+  /** Everything the app reads at run time: media files and the files of extensions, named as in assets/. */
+  runtimeFiles(): { name: string; data: Uint8Array }[] {
+    return [...this.files].filter(([f]) => f.startsWith('assets/')).map(([f, data]) => ({ name: f.slice('assets/'.length), data }));
+  }
+
   extensions(): string[] {
     return [...new Set([...this.files.keys()].filter((f) => f.startsWith(EXTENSIONS)).map((f) => f.slice(EXTENSIONS.length).split('/')[0]!))];
   }

@@ -1,4 +1,5 @@
 // Saved tests of an app: what a person would do, and what must be on the screen afterwards.
+import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { Action, Devices, Screen } from './device.js';
@@ -11,10 +12,16 @@ export interface FlowResult { name: string; passed: boolean; seconds: number; fa
 
 export const isCheck = (s: Step): s is Extract<Step, { op: 'see' | 'notSee' }> => s.op === 'see' || s.op === 'notSee';
 
+/** The name under which the tests of an .aia file are kept. */
+export function fileKey(full: string): string {
+  const normal = process.platform === 'win32' ? full.toLowerCase() : full;
+  return `file-${createHash('sha1').update(normal).digest('hex').slice(0, 16)}`;
+}
+
 export class FlowStore {
   constructor(private readonly dataDir: string) {}
   private file(id: string): string {
-    if (!/^\d+$/.test(id)) throw new Error('id must be a project id from list_projects.');
+    if (!/^(\d+|file-[0-9a-f]{16})$/.test(id)) throw new Error('id must be a project id from list_projects.');
     return path.join(this.dataDir, 'tests', `${id}.json`);
   }
 

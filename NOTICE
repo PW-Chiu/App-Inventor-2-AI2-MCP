@@ -4,6 +4,10 @@ src/data/*.json is generated from, and test/fixtures/* is copied from,
 MIT App Inventor (https://github.com/mit-cml/appinventor-sources, tag v207a),
 Copyright MIT and Google, licensed under the Apache License, Version 2.0
 (http://www.apache.org/licenses/LICENSE-2.0).
+src/data/yail.json contains App Inventor's YAIL code generators
+(appinventor/blocklyeditor/src/generators), copied unchanged from that tag,
+and src/companion.ts follows its AI Companion connection
+(appinventor/blocklyeditor/src/replmgr.js).
 
 src/data/icons.json contains icons of Lucide (https://lucide.dev), used under
 the ISC License; some of them derive from Feather, used under the MIT License:

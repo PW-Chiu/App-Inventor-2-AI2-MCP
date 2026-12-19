@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import type { Action, Devices, Screen } from '../src/device.js';
-import { FlowStore, describeProblem, describeStep, runFlow, type Flow } from '../src/flows.js';
+import { FlowStore, describeProblem, describeStep, fileKey, runFlow, type Flow } from '../src/flows.js';
 import { manualHtml } from '../src/manual.js';
 
 let dir: string;
@@ -22,6 +22,15 @@ it('keeps tests by name and in order', async () => {
   expect(() => store.save('1', [{ name: 'x', steps: [{ op: 'clear' }] }])).toThrow(/checks nothing/);
   await expect(store.save('1', [], ['zzz'])).rejects.toThrow(/no test "zzz"/);
   await expect(store.list('../../secret')).rejects.toThrow(/project id/);
+});
+
+it('keeps the tests of an .aia file under its path', async () => {
+  const store = new FlowStore(dir);
+  const key = fileKey(path.join(dir, 'App.aia'));
+  expect(key).toMatch(/^file-[0-9a-f]{16}$/);
+  if (process.platform === 'win32') expect(fileKey(path.join(dir, 'APP.AIA'))).toBe(key);
+  await store.save(key, [{ name: 'a', steps: [see('1')] }]);
+  expect((await store.list(key)).map((f) => f.name)).toEqual(['a']);
 });
 
 /** A counter that takes a moment to show its number. */
